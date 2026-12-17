@@ -12,7 +12,7 @@
     {"id": "cluster:src/workspace", "kind": "folder", "label": "src/workspace", "parent_id": null}
   ],
   "config_hash": "blake3:1f49905f841c25df2c8a0bfc336483d404c37a9c2964a8d0de7e1a44a8cb48c8",
-  "content_hash": "blake3:e4e7f8b067b6368965c25cf1ed728601dad98f9b904e36b67aadb550052acb8b",
+  "content_hash": "blake3:5147896de60f8718c93a6a270fd35d7741a93b4146c2a931175a2b3387099376",
   "diagram_kind": "class",
   "direction": "TB",
   "edges": [
@@ -153,7 +153,7 @@
     "src/extract/lsp.zig": "blake3:0bfb6d4d500f179b4ad339e084a7bcc172477636f0aa51e40ab4a91cae7c9906",
     "src/extract/lsp_client.zig": "blake3:c5f72ed5b61342204b8b6d082ca1f789821c6e7bd3be0b00618082ffd9e9c5df",
     "src/extract/root.zig": "blake3:1c8c234cd34a54ca154bf95a52be3b97f430a9c07debdc4030cca55a2745515a",
-    "src/extract/treesitter.zig": "blake3:32932064ffebc85d2a85a906088b89fb59e79fa0da189851d8d671f4595e06bb",
+    "src/extract/treesitter.zig": "blake3:8c69ecec4c1c448ede5ab15b86692a13d8a6ac769ed9d4bfec2d49d000487b59",
     "src/guardrail/root.zig": "blake3:747b690a8f5e4ac8179ff35cbf0155f99efb393670d0d835cb8e34ff125960ed",
     "src/ir/root.zig": "blake3:6f30fd801da08e541ed4fd8a8d0651936a5e658ddb0069938e76ba26d4bcc7fc",
     "src/root.zig": "blake3:537cb21289a62b87fbc17be779f3830e801e0c3f472275a8bc5bb6b4240e8c88",
@@ -162,7 +162,7 @@
     "src/sys/poll.zig": "blake3:12c34717b7fd92669c743772f5764d6e53caca819c70c4dbb56afc863558d65d",
     "src/sys/proc.zig": "blake3:3aebbc1540589a64981cf5917db4509eb9d19f0d6aca1d0dfe30a54d89142bf3",
     "src/telemetry/root.zig": "blake3:a2f37155183d3347a9328b7de51e9ab0029fcf6373aa8ff9c535349f889f775b",
-    "src/view/root.zig": "blake3:f4226be15960db1f9cb89370b1f0d35c67a238b6e48f3c3b82f9eb7fc7a17826",
+    "src/view/root.zig": "blake3:2e063849b253dbce765fe06595cb79275111295726547764f20e58a541462fed",
     "src/workspace/cache.zig": "blake3:abf0cb70cfab1078fffeaa68464beba0c5f6e878257e0ec1ecca4756f4b60ccd",
     "src/workspace/root.zig": "blake3:5d81421f983a8f685f084ad2e1283e1bfda21ce10c827a1a237193c58ebc49c2"
   },
