@@ -12,7 +12,7 @@
     {"id": "cluster:src/workspace", "kind": "folder", "label": "src/workspace", "parent_id": null}
   ],
   "config_hash": "blake3:ee54c2835b7409b9321b2a30cceea2ded4f685a11a900959eb718b5b2701442a",
-  "content_hash": "blake3:fa7238fb10912f7ea0d806157881de4a79d93e3dc1a9172bcf050d4982fcaefa",
+  "content_hash": "blake3:328752d29d19bc99aed1d4c61a38e1c7d3efa90739af15bd052819004d7e578f",
   "diagram_kind": "class",
   "direction": "TB",
   "edges": [
@@ -155,8 +155,8 @@
     "src/config/root.zig": "blake3:98a8f860502628843c685c7ac159236e2dc2cf71ae6a2de53ae0068926d580b3",
     "src/extract/lsp.zig": "blake3:0bfb6d4d500f179b4ad339e084a7bcc172477636f0aa51e40ab4a91cae7c9906",
     "src/extract/lsp_client.zig": "blake3:c5f72ed5b61342204b8b6d082ca1f789821c6e7bd3be0b00618082ffd9e9c5df",
-    "src/extract/root.zig": "blake3:2f328a397e3d72707b7edadcbe3d0e9e5e0ac95be7bcbf3fda368b2b94f6355d",
-    "src/extract/treesitter.zig": "blake3:87d4db539d321e22de7d47bc76673bf887fb80ca0d47eff6c7d8f466f51ca5cc",
+    "src/extract/root.zig": "blake3:0d7ed75f251d9248dc3233c1dfedfb6614a8bbc4d5be62d736de10aaf7e63528",
+    "src/extract/treesitter.zig": "blake3:b1f905e3c58e4a4437f033a81df0dd046b46077225d3811323870fb8f734864f",
     "src/extract/types.zig": "blake3:b3fce67e6cb725138c6fe375a127ac9380e6f0c169a350accf9816fd9d6b5416",
     "src/guardrail/root.zig": "blake3:747b690a8f5e4ac8179ff35cbf0155f99efb393670d0d835cb8e34ff125960ed",
     "src/ir/root.zig": "blake3:6f30fd801da08e541ed4fd8a8d0651936a5e658ddb0069938e76ba26d4bcc7fc",

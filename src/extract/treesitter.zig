@@ -1176,22 +1176,51 @@ pub fn extractWithGrammar(
 }
 
 fn collectPythonImports(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
     scratch: std.mem.Allocator,
     file: workspace.FileEntry,
     root: Node,
     symbol_imports: *std.StringHashMapUnmanaged([]const u8),
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) !void {
     const n = root.namedChildCount();
     var i: u32 = 0;
     while (i < n) : (i += 1) {
         const ch = root.namedChild(i);
-        if (!std.mem.eql(u8, ch.kind(), "import_from_statement")) continue;
+        const ck = ch.kind();
+        if (std.mem.eql(u8, ck, "import_statement")) {
+            const cn = ch.namedChildCount();
+            var ci: u32 = 0;
+            while (ci < cn) : (ci += 1) {
+                const item = ch.namedChild(ci);
+                const ik = item.kind();
+                const name_node = if (std.mem.eql(u8, ik, "aliased_import"))
+                    (item.childByFieldName("name") orelse continue)
+                else if (std.mem.eql(u8, ik, "dotted_name"))
+                    item
+                else
+                    continue;
+                const mod_raw = std.mem.trim(u8, name_node.slice(file.bytes), " \t");
+                if (mod_raw.len == 0) continue;
+                const mod_path = try resolvePythonModuleHint(scratch, file.rel_path, mod_raw);
+                if (mod_path.len == 0) continue;
+                const sp = name_node.startPoint();
+                try emitFileDep(g, file_node, file.rel_path, mod_path, sp.row + 1, sp.column + 1, seen_files, unresolved, req_id, scratch);
+            }
+            continue;
+        }
+        if (!std.mem.eql(u8, ck, "import_from_statement")) continue;
         const mod_node = ch.childByFieldName("module_name") orelse continue;
         const mod_raw = std.mem.trim(u8, mod_node.slice(file.bytes), " \t");
         if (mod_raw.len == 0) continue;
 
         const mod_path = try resolvePythonModuleHint(scratch, file.rel_path, mod_raw);
         if (mod_path.len == 0) continue;
+        const sp = ch.startPoint();
+        try emitFileDep(g, file_node, file.rel_path, mod_path, sp.row + 1, sp.column + 1, seen_files, unresolved, req_id, scratch);
 
         const cn = ch.namedChildCount();
         var ci: u32 = 0;
@@ -1260,7 +1289,8 @@ fn extractPythonTree(
 ) !void {
     const stem = moduleStem(file.rel_path);
     var symbol_imports: std.StringHashMapUnmanaged([]const u8) = .{};
-    try collectPythonImports(scratch, file, root, &symbol_imports);
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
+    try collectPythonImports(g, file_node, scratch, file, root, &symbol_imports, &seen_files, unresolved, req_id);
 
     const n_children = root.namedChildCount();
     var i: u32 = 0;
@@ -1366,10 +1396,16 @@ fn javaVisibility(node: Node, src: []const u8) ir.Visibility {
 }
 
 fn collectJavaImports(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
+    from_rel_path: []const u8,
     scratch: std.mem.Allocator,
     src: []const u8,
     root: Node,
     symbol_imports: *std.StringHashMapUnmanaged([]const u8),
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) !void {
     const n = root.namedChildCount();
     var i: u32 = 0;
@@ -1379,15 +1415,24 @@ fn collectJavaImports(
         const raw = std.mem.trim(u8, ch.slice(src), " \t\r\n;");
         if (!std.mem.startsWith(u8, raw, "import ")) continue;
         const rest = std.mem.trimStart(u8, raw["import ".len..], " \t");
-        if (std.mem.startsWith(u8, rest, "static ") or std.mem.endsWith(u8, rest, ".*")) continue;
-        const last_dot = std.mem.lastIndexOfScalar(u8, rest, '.') orelse continue;
-        const sym = firstIdent(rest[last_dot + 1 ..]);
-        if (sym.len == 0 or !isUpperStart(sym)) continue;
-        var path_buf: std.ArrayList(u8) = .empty;
-        for (rest) |c| try path_buf.append(scratch, if (c == '.') '/' else c);
-        try path_buf.appendSlice(scratch, ".java::");
-        try path_buf.appendSlice(scratch, sym);
-        try symbol_imports.put(scratch, sym, try path_buf.toOwnedSlice(scratch));
+        if (std.mem.endsWith(u8, rest, ".*")) continue;
+        const is_static = std.mem.startsWith(u8, rest, "static ");
+        const path_expr = if (is_static) blk: {
+            const after_static = std.mem.trimStart(u8, rest["static ".len..], " \t");
+            const member_dot = std.mem.lastIndexOfScalar(u8, after_static, '.') orelse continue;
+            break :blk after_static[0..member_dot];
+        } else rest;
+        const last_dot = std.mem.lastIndexOfScalar(u8, path_expr, '.') orelse continue;
+        const sym = firstIdent(path_expr[last_dot + 1 ..]);
+        var file_buf: std.ArrayList(u8) = .empty;
+        for (path_expr) |c| try file_buf.append(scratch, if (c == '.') '/' else c);
+        try file_buf.appendSlice(scratch, ".java");
+        const file_hint = try file_buf.toOwnedSlice(scratch);
+        const sp = ch.startPoint();
+        try emitFileDep(g, file_node, from_rel_path, file_hint, sp.row + 1, sp.column + 1, seen_files, unresolved, req_id, scratch);
+        if (is_static or sym.len == 0 or !isUpperStart(sym)) continue;
+        const target = try std.fmt.allocPrint(scratch, "{s}::{s}", .{ file_hint, sym });
+        try symbol_imports.put(scratch, sym, target);
     }
 }
 
@@ -1402,7 +1447,8 @@ fn extractJavaTree(
 ) !void {
     const stem = moduleStem(file.rel_path);
     var symbol_imports: std.StringHashMapUnmanaged([]const u8) = .{};
-    try collectJavaImports(scratch, file.bytes, root, &symbol_imports);
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
+    try collectJavaImports(g, file_node, file.rel_path, scratch, file.bytes, root, &symbol_imports, &seen_files, unresolved, req_id);
 
     const n_children = root.namedChildCount();
     var i: u32 = 0;
@@ -1537,9 +1583,14 @@ fn extractJavaTypeList(
 }
 
 fn collectCppLocalIncludes(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
     scratch: std.mem.Allocator,
     file: workspace.FileEntry,
     root: Node,
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) ![]const u8 {
     var hints: std.ArrayList([]const u8) = .empty;
     const n = root.namedChildCount();
@@ -1552,7 +1603,11 @@ fn collectCppLocalIncludes(
         const spec = std.mem.trim(u8, path_node.slice(file.bytes), "\" ");
         if (spec.len == 0) continue;
         const resolved = try resolveRelativeImportPath(scratch, file.rel_path, spec, "");
-        if (resolved.len > 0) try hints.append(scratch, resolved);
+        const sp = ch.startPoint();
+        if (resolved.len > 0) {
+            try hints.append(scratch, resolved);
+            try emitFileDep(g, file_node, file.rel_path, resolved, sp.row + 1, sp.column + 1, seen_files, unresolved, req_id, scratch);
+        }
         if (!std.mem.eql(u8, resolved, spec)) try hints.append(scratch, spec);
     }
     if (hints.items.len == 0) return "";
@@ -1569,7 +1624,8 @@ fn extractCppTree(
     scratch: std.mem.Allocator,
 ) !void {
     const stem = moduleStem(file.rel_path);
-    const include_hints = try collectCppLocalIncludes(scratch, file, root);
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
+    const include_hints = try collectCppLocalIncludes(g, file_node, scratch, file, root, &seen_files, unresolved, req_id);
     try walkCppNode(g, file_node, file, stem, root, include_hints, unresolved, req_id);
 }
 

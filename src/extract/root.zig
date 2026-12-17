@@ -983,6 +983,8 @@ fn resolveFileHint(
         "/index.ts",
         ".tsx",
         "/index.tsx",
+        ".py",
+        "/__init__.py",
     };
     for (suffixes) |suf| {
         const cand = try std.fmt.allocPrint(arena, "{s}{s}", .{ target_path, suf });
@@ -991,16 +993,28 @@ fn resolveFileHint(
         }
     }
 
-    // Handle Go package directory hints (including module-prefixed paths like "myproj/internal/store").
-    // Pick the lexicographically smallest matching .go file for deterministic output.
+    // Handle language-scoped suffix path hints (Java "com/acme/repo/Repository.java" under "src/main/java/",
+    // or C/C++ headers included by basename/subpath) and Go package directory hints
+    // (including module-prefixed paths like "myproj/internal/store").
+    // Pick the lexicographically smallest matching file for deterministic output.
+    const is_java_or_header = std.mem.endsWith(u8, target_path, ".java") or
+        std.mem.endsWith(u8, target_path, ".h") or
+        std.mem.endsWith(u8, target_path, ".hpp") or
+        std.mem.endsWith(u8, target_path, ".hh") or
+        std.mem.endsWith(u8, target_path, ".hxx");
     var best: ?FileHintHit = null;
     var it = file_path_map.iterator();
     while (it.next()) |entry| {
         const rel = entry.key_ptr.*;
-        if (!std.mem.endsWith(u8, rel, ".go")) continue;
-        const dir = std.fs.path.dirname(rel) orelse continue;
-        if (std.mem.eql(u8, dir, ".")) continue;
-        if (std.mem.eql(u8, dir, target_path) or endsWithPathSuffix(target_path, dir)) {
+        var matched = is_java_or_header and endsWithPathSuffix(rel, target_path);
+        if (!matched and std.mem.endsWith(u8, rel, ".go")) {
+            if (std.fs.path.dirname(rel)) |dir| {
+                if (!std.mem.eql(u8, dir, ".") and (std.mem.eql(u8, dir, target_path) or endsWithPathSuffix(target_path, dir))) {
+                    matched = true;
+                }
+            }
+        }
+        if (matched) {
             if (best == null or std.mem.order(u8, rel, best.?.rel_path) == .lt) {
                 best = .{ .id = entry.value_ptr.*, .rel_path = rel };
             }
@@ -1638,8 +1652,16 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
         try g.freeze();
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
-        try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
-        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+        try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+        var saw_inherits = false;
+        var saw_dep = false;
+        for (g.edges.items) |e| {
+            try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+            if (e.kind == .inherits) saw_inherits = true;
+            if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "pkg/base")) saw_dep = true;
+        }
+        try std.testing.expect(saw_inherits);
+        try std.testing.expect(saw_dep);
     }
 
     // Java: import com.acme.repo.Repository;
@@ -1652,8 +1674,16 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
         try g.freeze();
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
-        try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
-        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+        try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+        var saw_implements = false;
+        var saw_dep = false;
+        for (g.edges.items) |e| {
+            try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+            if (e.kind == .implements) saw_implements = true;
+            if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "src/main/java/com/acme/repo/Repository")) saw_dep = true;
+        }
+        try std.testing.expect(saw_implements);
+        try std.testing.expect(saw_dep);
     }
 
     // C++: #include "codec.hpp"
@@ -1666,8 +1696,16 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
         try g.freeze();
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
-        try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
-        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+        try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+        var saw_inherits = false;
+        var saw_dep = false;
+        for (g.edges.items) |e| {
+            try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+            if (e.kind == .inherits) saw_inherits = true;
+            if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "include/codec")) saw_dep = true;
+        }
+        try std.testing.expect(saw_inherits);
+        try std.testing.expect(saw_dep);
     }
 }
 
