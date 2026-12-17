@@ -1,9 +1,10 @@
 const std = @import("std");
 const ir = @import("../ir/root.zig");
-const extract = @import("root.zig");
+const extract = @import("types.zig");
 
 const magic = "CML1";
-const format_version: u8 = 1;
+const format_version: u8 = 2;
+const FILE_LOCAL_IDX: u32 = std.math.maxInt(u32) - 1;
 
 /// Encodes a single-file extracted `SemanticGraph` + `unresolved` slice into a
 /// compact deterministic binary payload for `.codemap/cache/l1/<key>.bin`.
@@ -82,15 +83,22 @@ pub fn encode(
         try writeU32(alloc, &out, e.source_span.col);
     }
 
-    // Count & encode unresolved refs
+    // Count & encode unresolved refs (supporting both declaration nodes and file-level refs)
     var valid_refs: u32 = 0;
     for (unresolved) |u| {
-        if (u.from_node < old_to_local.len and old_to_local[u.from_node] != ir.NULL_IDX) valid_refs += 1;
+        if (u.from_node >= old_to_local.len) continue;
+        if (old_to_local[u.from_node] != ir.NULL_IDX or g.nodes.items[u.from_node].kind == .file) valid_refs += 1;
     }
     try writeU32(alloc, &out, valid_refs);
     for (unresolved) |u| {
-        if (u.from_node >= old_to_local.len or old_to_local[u.from_node] == ir.NULL_IDX) continue;
-        try writeU32(alloc, &out, old_to_local[u.from_node]);
+        if (u.from_node >= old_to_local.len) continue;
+        const local_from: u32 = if (old_to_local[u.from_node] != ir.NULL_IDX)
+            old_to_local[u.from_node]
+        else if (g.nodes.items[u.from_node].kind == .file)
+            FILE_LOCAL_IDX
+        else
+            continue;
+        try writeU32(alloc, &out, local_from);
         try out.append(alloc, @backingInt(u.kind));
         try writeU32(alloc, &out, u.line);
         try writeU32(alloc, &out, u.col);
@@ -179,7 +187,12 @@ pub fn decodeInto(
     const n_refs = cur.readU32() orelse return false;
     for (0..n_refs) |_| {
         const from_local = cur.readU32() orelse return false;
-        if (from_local >= n_nodes) return false;
+        const from_global: ir.NodeId = if (from_local == FILE_LOCAL_IDX)
+            file_node
+        else if (from_local < n_nodes)
+            local_to_global[from_local]
+        else
+            return false;
         const ekind_b = cur.readU8() orelse return false;
         const ekind = std.enums.fromInt(ir.EdgeKind, ekind_b) orelse return false;
         const line = cur.readU32() orelse return false;
@@ -190,7 +203,7 @@ pub fn decodeInto(
             .file_node = file_node,
             .line = line,
             .col = col,
-            .from_node = local_to_global[from_local],
+            .from_node = from_global,
             .kind = ekind,
             .raw_target = try ir_graph.arena.dupe(u8, raw_target),
         });
@@ -247,15 +260,26 @@ test "L1 cache codec round-trips declarations, members, edges, and unresolved re
     const f1 = try g1.addContainer(.file, ir.NULL_IDX, "a.zig", "src/a.zig", @splat(1));
     const n1 = try g1.upsertNode(.@"struct", .public, f1, "Alpha", "src/a.Alpha", "struct", .{ .file_node = f1, .line = 1, .col = 1, .end_line = 5, .end_col = 2 });
     try g1.addMember(n1, .field, .public, "count", "count: u32");
-    const refs = [_]extract.UnresolvedRef{.{
-        .req_id = 0,
-        .file_node = f1,
-        .line = 2,
-        .col = 5,
-        .from_node = n1,
-        .kind = .composes,
-        .raw_target = "src/b.zig::Beta",
-    }};
+    const refs = [_]extract.UnresolvedRef{
+        .{
+            .req_id = 0,
+            .file_node = f1,
+            .line = 2,
+            .col = 5,
+            .from_node = n1,
+            .kind = .composes,
+            .raw_target = "src/b.zig::Beta",
+        },
+        .{
+            .req_id = 1,
+            .file_node = f1,
+            .line = 1,
+            .col = 1,
+            .from_node = f1,
+            .kind = .depends_on,
+            .raw_target = "file::src/b.zig",
+        },
+    };
 
     const payload = try encode(arena, &g1, &refs);
 
@@ -267,8 +291,10 @@ test "L1 cache codec round-trips declarations, members, edges, and unresolved re
     try std.testing.expect(ok);
     try std.testing.expectEqual(@as(usize, 1), g2.declarationCount());
     try std.testing.expectEqual(@as(usize, 1), g2.members.items.len);
-    try std.testing.expectEqual(@as(usize, 1), out_refs.items.len);
+    try std.testing.expectEqual(@as(usize, 2), out_refs.items.len);
     try std.testing.expectEqualStrings("src/b.zig::Beta", out_refs.items[0].raw_target);
+    try std.testing.expectEqual(f2, out_refs.items[1].from_node);
+    try std.testing.expectEqualStrings("file::src/b.zig", out_refs.items[1].raw_target);
 }
 
 test "L1 cache decoder rejects absurd n_nodes without allocating" {
@@ -276,7 +302,7 @@ test "L1 cache decoder rejects absurd n_nodes without allocating" {
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
-    const corrupt = [_]u8{ 'C', 'M', 'L', '1', 1, 0xFF, 0xFF, 0xFF, 0xFF };
+    const corrupt = [_]u8{ 'C', 'M', 'L', '1', format_version, 0xFF, 0xFF, 0xFF, 0xFF };
     var g = ir.SemanticGraph.init(arena);
     const f = try g.addContainer(.file, ir.NULL_IDX, "a.zig", "src/a.zig", @splat(1));
     var out_refs: std.ArrayList(extract.UnresolvedRef) = .empty;
