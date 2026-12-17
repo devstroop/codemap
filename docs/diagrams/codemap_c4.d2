@@ -1,0 +1,69 @@
+# CodeMap D2 (codemap_c4, blake3:2929cc206917f3903c954fa310b90e653bd957ad42b50ca87acf0ffc3b268abf)
+direction: down
+
+c4_src_config: "src/config" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_emit: "src/emit" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_extract: "src/extract" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_guardrail: "src/guardrail" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_ir: "src/ir" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_scene: "src/scene" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_sys: "src/sys" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_telemetry: "src/telemetry" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_view: "src/view" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_workspace: "src/workspace" {
+  shape: class
+  "<<container>>": ""
+}
+c4_src_telemetry -> c4_src_ir: "depends_on"
+c4_src_view -> c4_src_sys: "depends_on"
+c4_src_scene -> c4_src_config: "depends_on"
+c4_src_view -> c4_src_ir: "depends_on"
+c4_src_extract <-> c4_src_workspace: "composes" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+c4_src_emit -> c4_src_config: "depends_on"
+c4_src_view <-> c4_src_scene: "composes" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+c4_src_telemetry -> c4_src_sys: "depends_on"
+c4_src_guardrail -> c4_src_workspace: "depends_on"
+c4_src_guardrail -> c4_src_scene: "depends_on"
+c4_src_extract -> c4_src_sys: "depends_on"
+c4_src_view -> c4_src_config: "depends_on"
+c4_src_ir -> c4_src_sys: "depends_on"
+c4_src_extract -> c4_src_workspace: "depends_on"
+c4_src_scene -> c4_src_sys: "depends_on"
+c4_src_scene <-> c4_src_config: "composes" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+c4_src_extract <-> c4_src_ir: "composes" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+c4_src_guardrail -> c4_src_ir: "depends_on"
+c4_src_extract -> c4_src_config: "depends_on"
+c4_src_guardrail -> c4_src_config: "depends_on"
+c4_src_workspace -> c4_src_sys: "depends_on"
+c4_src_emit -> c4_src_scene: "depends_on"
+c4_src_config -> c4_src_sys: "depends_on"
+c4_src_view -> c4_src_scene: "depends_on"
+c4_src_view -> c4_src_workspace: "depends_on"
+c4_src_extract -> c4_src_ir: "depends_on"

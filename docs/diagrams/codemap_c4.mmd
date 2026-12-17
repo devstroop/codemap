@@ -1,0 +1,58 @@
+classDiagram
+  direction TB
+  class c4_src_config["src/config"] {
+    <<container>>
+  }
+  class c4_src_emit["src/emit"] {
+    <<container>>
+  }
+  class c4_src_extract["src/extract"] {
+    <<container>>
+  }
+  class c4_src_guardrail["src/guardrail"] {
+    <<container>>
+  }
+  class c4_src_ir["src/ir"] {
+    <<container>>
+  }
+  class c4_src_scene["src/scene"] {
+    <<container>>
+  }
+  class c4_src_sys["src/sys"] {
+    <<container>>
+  }
+  class c4_src_telemetry["src/telemetry"] {
+    <<container>>
+  }
+  class c4_src_view["src/view"] {
+    <<container>>
+  }
+  class c4_src_workspace["src/workspace"] {
+    <<container>>
+  }
+  c4_src_telemetry --> c4_src_ir : depends_on
+  c4_src_view --> c4_src_sys : depends_on
+  c4_src_scene --> c4_src_config : depends_on
+  c4_src_view --> c4_src_ir : depends_on
+  c4_src_extract *-- c4_src_workspace : composes
+  c4_src_emit --> c4_src_config : depends_on
+  c4_src_view *-- c4_src_scene : composes
+  c4_src_telemetry --> c4_src_sys : depends_on
+  c4_src_guardrail --> c4_src_workspace : depends_on
+  c4_src_guardrail --> c4_src_scene : depends_on
+  c4_src_extract --> c4_src_sys : depends_on
+  c4_src_view --> c4_src_config : depends_on
+  c4_src_ir --> c4_src_sys : depends_on
+  c4_src_extract --> c4_src_workspace : depends_on
+  c4_src_scene --> c4_src_sys : depends_on
+  c4_src_scene *-- c4_src_config : composes
+  c4_src_extract *-- c4_src_ir : composes
+  c4_src_guardrail --> c4_src_ir : depends_on
+  c4_src_extract --> c4_src_config : depends_on
+  c4_src_guardrail --> c4_src_config : depends_on
+  c4_src_workspace --> c4_src_sys : depends_on
+  c4_src_emit --> c4_src_scene : depends_on
+  c4_src_config --> c4_src_sys : depends_on
+  c4_src_view --> c4_src_scene : depends_on
+  c4_src_view --> c4_src_workspace : depends_on
+  c4_src_extract --> c4_src_ir : depends_on
