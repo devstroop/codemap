@@ -244,22 +244,25 @@ fn projectC4Rollup(
 
     var node_container: std.AutoHashMapUnmanaged(ir.NodeId, []const u8) = .{};
     var container_seen: std.StringHashMapUnmanaged(void) = .{};
+    const include_file_deps = edgeKindAllowed(view.edges, "depends_on");
 
     for (graph.nodes.items, 0..) |node, idx| {
-        if (!node.kind.isDeclaration()) continue;
+        const is_decl = node.kind.isDeclaration();
+        const is_file = node.kind == .file;
+        if (!is_decl and !(is_file and include_file_deps)) continue;
         const nid: ir.NodeId = @intCast(idx);
         const rel_path = graph.relPathOf(nid);
         const fqn = graph.strings.get(node.fqn);
 
         if (view.include.len > 0 and !workspace.matchesAnyGlob(view.include, rel_path)) {
-            try drops.append(view_arena, .{ .target_id = fqn, .target_kind = "node", .reason = .exclude_glob, .rule = "include" });
+            if (is_decl) try drops.append(view_arena, .{ .target_id = fqn, .target_kind = "node", .reason = .exclude_glob, .rule = "include" });
             continue;
         }
         if (view.exclude.len > 0 and workspace.matchesAnyGlob(view.exclude, rel_path)) {
-            try drops.append(view_arena, .{ .target_id = fqn, .target_kind = "node", .reason = .exclude_glob, .rule = "exclude" });
+            if (is_decl) try drops.append(view_arena, .{ .target_id = fqn, .target_kind = "node", .reason = .exclude_glob, .rule = "exclude" });
             continue;
         }
-        if (!matchesVisibility(node.visibility, view.visibility)) {
+        if (is_decl and !matchesVisibility(node.visibility, view.visibility)) {
             try drops.append(view_arena, .{ .target_id = fqn, .target_kind = "node", .reason = .visibility_filtered, .rule = @tagName(view.visibility) });
             continue;
         }
