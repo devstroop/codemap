@@ -3,6 +3,11 @@ classDiagram
   namespace src {
     class ent_0b020c63cb923992["ExitCode"] {
       <<sum-type>>
+      + config_or_io
+      + drift_detected
+      + guardrail_fail
+      + ok
+      + strict_degraded
     }
   }
   namespace src_config {
@@ -10,6 +15,10 @@ classDiagram
       <<sum-type>>
       + fn extension(self: AdapterKind) []const u8
       + fn fromStr(s: []const u8) !AdapterKind
+      + d2
+      + dot
+      + mermaid
+      + plantuml
     }
     class ent_2d6f2089e1b9022c["ViewConfig"] {
       <<struct>>
@@ -52,20 +61,35 @@ classDiagram
     class ent_67b0b605aa05b6ef["LodLevel"] {
       <<sum-type>>
       + fn fromStr(s: []const u8) !LodLevel
+      + L0
+      + L1
+      + L2
+      + L3
     }
     class ent_68fae6c46ab06d49["ViewMode"] {
       <<sum-type>>
       + fn fromStr(s: []const u8) !ViewMode
       + fn toStr(self: ViewMode) []const u8
+      + c4_rollup
+      + clustered
+      + flat
+      + n_hop_slice
+      + sequence
     }
     class ent_6be90e32e826ad80["VisibilityFilter"] {
       <<sum-type>>
       + fn fromStr(s: []const u8) !VisibilityFilter
+      + all
+      + package
+      + public
     }
     class ent_800a9bd33498a7f6["ExtractMode"] {
       <<sum-type>>
       + fn fromStr(s: []const u8) !ExtractMode
       + fn toStr(self: ExtractMode) []const u8
+      + hybrid
+      + scip
+      + syntax_only
     }
     class ent_bafa3ba116212f88["DenyRule"] {
       <<struct>>
@@ -76,6 +100,10 @@ classDiagram
       <<sum-type>>
       + fn fromStr(s: []const u8) !Direction
       + fn toStr(self: Direction) []const u8
+      + BT
+      + LR
+      + RL
+      + TB
     }
   }
   namespace src_extract {
@@ -143,6 +171,10 @@ classDiagram
     }
     class ent_7fdb814776a8a06e["PatchStatus"] {
       <<sum-type>>
+      + not_found
+      + resolved
+      + server_missing
+      + timeout
     }
     class ent_809f05b9f08fb567["Node"] {
       <<struct>>
@@ -157,6 +189,16 @@ classDiagram
       + fn slice(self: Node, source: []const u8) []const u8
       + fn startByte(self: Node) u32
       + fn startPoint(self: Node) TSPoint
+    }
+    class ent_88d9cf902b405cd0["UnresolvedRef"] {
+      <<struct>>
+      + col: u32
+      + file_node: ir.NodeId
+      + from_node: ir.NodeId
+      + kind: ir.EdgeKind
+      + line: u32
+      + raw_target: []const u8
+      + req_id: u32
     }
     class ent_959c30f99ecc1fbe["TSLanguage"] {
       <<struct>>
@@ -196,16 +238,6 @@ classDiagram
       + id: u32
       + pattern_index: u16
     }
-    class ent_f4f2a25ca401c6fe["UnresolvedRef"] {
-      <<struct>>
-      + col: u32
-      + file_node: ir.NodeId
-      + from_node: ir.NodeId
-      + kind: ir.EdgeKind
-      + line: u32
-      + raw_target: []const u8
-      + req_id: u32
-    }
   }
   namespace src_guardrail {
     class ent_6d5bd3d2578462b6["CycleScc"] {
@@ -214,6 +246,9 @@ classDiagram
     }
     class ent_8cbdf12e29402af8["DriftStatus"] {
       <<sum-type>>
+      + hash_mismatch
+      + in_sync
+      + missing_artifact
     }
     class ent_d36437474c4ecc38["GuardrailReport"] {
       <<struct>>
@@ -235,10 +270,27 @@ classDiagram
     class ent_0a1e7ff29fc57105["EdgeKind"] {
       <<sum-type>>
       + fn toStr(self: EdgeKind) []const u8
+      + @'return'
+      + aggregates
+      + associates
+      + async
+      + calls
+      + composes
+      + depends_on
+      + implements
+      + inherits
+      + re_exports
+      + self_call
+      + sync
     }
     class ent_0d3805a1a734cc1c["ResolutionKind"] {
       <<sum-type>>
       + fn toStr(self: ResolutionKind) []const u8
+      + exact_lsp
+      + import_resolved
+      + scip
+      + syntactic_heuristic
+      + unresolved
     }
     class ent_11f491b23831ea0c["MemberNode"] {
       <<struct>>
@@ -277,24 +329,43 @@ classDiagram
       + node_index: std.AutoHashMapUnmanaged(hash.Digest, NodeId)
       + nodes: std.ArrayList(Node)
       + strings: StringPool
-      + fn addContainer(...)
-      + fn addEdge(...)
-      + fn addMember(...)
+      + fn addContainer(self: *SemanticGraph, kind: NodeKind, parent: NodeId, name: []const u8, rel_path: []const u8, content_hash: hash.Digest) !NodeId
+      + fn addEdge(self: *SemanticGraph, from: NodeId, to: NodeId, kind: EdgeKind, label: []const u8, resolution: ResolutionKind, span: SourceSpan) !void
+      + fn addMember(self: *SemanticGraph, owner: NodeId, kind: MemberKind, visibility: Visibility, name: []const u8, signature: []const u8) !void
       + fn declarationCount(self: *const SemanticGraph) usize
       + fn fileOf(self: *const SemanticGraph, id: NodeId) ?NodeId
       + fn freeze(self: *SemanticGraph) !void
       + fn init(arena: std.mem.Allocator) SemanticGraph
       + fn relPathOf(self: *const SemanticGraph, id: NodeId) []const u8
-      + fn upsertNode(...)
+      + fn upsertNode(self: *SemanticGraph, kind: NodeKind, visibility: Visibility, parent: NodeId, name: []const u8, fqn: []const u8, stereotype: []const u8, span: SourceSpan) !NodeId
     }
     class ent_bddfaff4135b920a["NodeKind"] {
       <<sum-type>>
       + fn isContainer(self: NodeKind) bool
       + fn isDeclaration(self: NodeKind) bool
       + fn stereotype(self: NodeKind) []const u8
+      + @'struct'
+      + class
+      + directory
+      + enum_sum
+      + external_stub
+      + file
+      + function
+      + interface
+      + module
+      + namespace
+      + package
+      + trait
+      + type_alias
+      + workspace
     }
     class ent_c5a4383bddc2d120["MemberKind"] {
       <<sum-type>>
+      + @'export'
+      + associated_type
+      + field
+      + method
+      + variant
     }
     class ent_d5678fd0df0d7547["SourceSpan"] {
       <<struct>>
@@ -307,6 +378,9 @@ classDiagram
     class ent_d97b31009ddf60ac["Visibility"] {
       <<sum-type>>
       + fn symbol(self: Visibility) []const u8
+      + package
+      + private
+      + public
     }
     class ent_db7eacb7f1778c2b["Node"] {
       <<struct>>
@@ -327,6 +401,9 @@ classDiagram
   namespace src_scene {
     class ent_11f791c4f263010a["DiffStatus"] {
       <<sum-type>>
+      + hash_mismatch
+      + in_sync
+      + missing_artifact
     }
     class ent_170775bbfe1a72bf["SourceRef"] {
       <<struct>>
@@ -354,6 +431,10 @@ classDiagram
     class ent_3fdec1251e51868b["CompartmentKind"] {
       <<sum-type>>
       + fn toStr(self: CompartmentKind) []const u8
+      + exports
+      + fields
+      + methods
+      + variants
     }
     class ent_4e6587c922bb4abb["SceneIR"] {
       <<struct>>
@@ -429,6 +510,10 @@ classDiagram
     class ent_c2ebf9de027026fa["ClusterKind"] {
       <<sum-type>>
       + fn toStr(self: ClusterKind) []const u8
+      + external_group
+      + folder
+      + namespace
+      + package
     }
     class ent_cafbce1a706237cb["NodeDelta"] {
       <<struct>>
@@ -501,6 +586,11 @@ classDiagram
     class ent_c3b7bd5e739e02a5["DropReason"] {
       <<sum-type>>
       + fn toStr(self: DropReason) []const u8
+      + exclude_glob
+      + hop_limit
+      + lod_filtered
+      + multi_edge_aggregated
+      + visibility_filtered
     }
   }
   namespace src_workspace {
@@ -509,6 +599,9 @@ classDiagram
       + fn dirName(self: CacheLevel) []const u8
       + fn ext(self: CacheLevel) []const u8
       + fn maxReadBytes(self: CacheLevel) usize
+      + l1
+      + l2
+      + l3
     }
     class ent_36951da76bf8d72e["WalkOptions"] {
       <<struct>>
@@ -522,6 +615,14 @@ classDiagram
       + fn defaultLspCommand(self: Language) ?[]const []const u8
       + fn fromExtension(rel_path: []const u8) Language
       + fn grammarVersion(self: Language) []const u8
+      + cpp
+      + go
+      + java
+      + python
+      + rust
+      + typescript
+      + unknown
+      + zig
     }
     class ent_6ab537640520192e["FileEntry"] {
       <<struct>>
@@ -533,10 +634,10 @@ classDiagram
       + rel_path: []const u8
     }
   }
-  ent_052eb7e15b8640b6 *-- ent_f4f2a25ca401c6fe : UnresolvedRef
+  ent_36fb1e05c6f98d7a *-- ent_4e6587c922bb4abb : SceneIR
+  ent_4e6587c922bb4abb *-- ent_ca432278d4e99465 : Direction
   ent_db7eacb7f1778c2b *-- ent_bddfaff4135b920a : NodeKind
   ent_cebe26fbc64cb269 *-- ent_9dfe6fff5fedf245 : TSQueryCapture
-  ent_f4f2a25ca401c6fe *-- ent_0a1e7ff29fc57105 : EdgeKind
   ent_11f491b23831ea0c *-- ent_c5a4383bddc2d120 : MemberKind
   ent_7fe16f1c9ec09d9a *-- ent_170775bbfe1a72bf : SourceRef
   ent_7fe16f1c9ec09d9a *-- ent_a5e8bf9ce7b99863 : Compartment
@@ -555,15 +656,18 @@ classDiagram
   ent_5baebb02fe009728 *-- ent_fd5b5fbca9ae937d : SourceDelta
   ent_5baebb02fe009728 *-- ent_3387065c72393f5f : EdgeDelta
   ent_5baebb02fe009728 *-- ent_3387065c72393f5f : EdgeDelta
+  ent_88d9cf902b405cd0 *-- ent_0a1e7ff29fc57105 : EdgeKind
   ent_133f30610f77193a *-- ent_d5678fd0df0d7547 : SourceSpan
   ent_a804346db8f9adfc *-- ent_600d94ad478af321 : StringPool
   ent_7cedf8f717f037f1 *-- ent_2ccd8abb0c5213b0 : TSQueryCursor
   ent_6ab537640520192e *-- ent_649f24bdda4b342e : Language
   ent_41930b046d4af726 *-- ent_3840209a03f68c3b : TSQuery
   ent_4e6587c922bb4abb *-- ent_9ba134d89272484e : SourceEntry
+  ent_4e6587c922bb4abb *-- ent_68fae6c46ab06d49 : ViewMode
   ent_a5e8bf9ce7b99863 *-- ent_3fdec1251e51868b : CompartmentKind
   ent_133f30610f77193a *-- ent_0d3805a1a734cc1c : ResolutionKind
   ent_11f491b23831ea0c *-- ent_d97b31009ddf60ac : Visibility
+  ent_052eb7e15b8640b6 *-- ent_88d9cf902b405cd0 : UnresolvedRef
   ent_2d6f2089e1b9022c *-- ent_ca432278d4e99465 : Direction
   ent_4e6587c922bb4abb *-- ent_7fe16f1c9ec09d9a : Node
   ent_2d6f2089e1b9022c *-- ent_6be90e32e826ad80 : VisibilityFilter

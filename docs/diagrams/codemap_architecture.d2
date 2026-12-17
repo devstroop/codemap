@@ -1,600 +1,777 @@
-# CodeMap D2 (codemap_architecture, blake3:5147896de60f8718c93a6a270fd35d7741a93b4146c2a931175a2b3387099376)
+# CodeMap D2 (codemap_architecture, blake3:fa7238fb10912f7ea0d806157881de4a79d93e3dc1a9172bcf050d4982fcaefa)
 direction: down
 
 cluster_src: "src" {
   ent_0b020c63cb923992: "ExitCode" {
     shape: class
+    "<<sum-type>>": ""
+    "+ config_or_io": ""
+    "+ drift_detected": ""
+    "+ guardrail_fail": ""
+    "+ ok": ""
+    "+ strict_degraded": ""
   }
 }
 
 cluster_src_config: "src/config" {
   ent_122b13d0b408dfc6: "AdapterKind" {
     shape: class
-    m0: "+ fn extension(self: AdapterKind) []const u8"
-    m1: "+ fn fromStr(s: []const u8) !AdapterKind"
+    "<<sum-type>>": ""
+    "+ fn extension(self: AdapterKind)": "[]const u8"
+    "+ fn fromStr(s: []const u8)": "!AdapterKind"
+    "+ d2": ""
+    "+ dot": ""
+    "+ mermaid": ""
+    "+ plantuml": ""
   }
   ent_2d6f2089e1b9022c: "ViewConfig" {
     shape: class
-    m0: "+ aggregate_multi_edges: bool"
-    m1: "+ collapse_external: bool"
-    m2: "+ direction: Direction"
-    m3: "+ edges: []const []const u8"
-    m4: "+ entry_symbols: []const []const u8"
-    m5: "+ exclude: []const []const u8"
-    m6: "+ group_depth: u8"
-    m7: "+ include: []const []const u8"
-    m8: "+ lod: LodLevel"
-    m9: "+ max_hops: u8"
-    m10: "+ mode: ViewMode"
-    m11: "+ mode_set: bool"
-    m12: "+ name: []const u8"
-    m13: "+ transitive_reduction: bool"
-    m14: "+ visibility: VisibilityFilter"
+    "<<struct>>": ""
+    "+ aggregate_multi_edges": "bool"
+    "+ collapse_external": "bool"
+    "+ direction": "Direction"
+    "+ edges": "[]const []const u8"
+    "+ entry_symbols": "[]const []const u8"
+    "+ exclude": "[]const []const u8"
+    "+ group_depth": "u8"
+    "+ include": "[]const []const u8"
+    "+ lod": "LodLevel"
+    "+ max_hops": "u8"
+    "+ mode": "ViewMode"
+    "+ mode_set": "bool"
+    "+ name": "[]const u8"
+    "+ transitive_reduction": "bool"
+    "+ visibility": "VisibilityFilter"
   }
   ent_5bb768ea0498dfcf: "Config" {
     shape: class
-    m0: "+ adapters: []const AdapterKind"
-    m1: "+ allow_rules: []const DenyRule"
-    m2: "+ config_hash: hash.PrefixedHex"
-    m3: "+ deny_rules: []const DenyRule"
-    m4: "+ emit_scene_ir: bool"
-    m5: "+ extract_mode: ExtractMode"
-    m6: "+ forbid_cycles: bool"
-    m7: "+ go_infer_implicit_interfaces: bool"
-    m8: "+ languages: []const []const u8"
-    m9: "+ lsp_timeout_ms: u32"
-    m10: "+ max_lsp_inflight: u32"
-    m11: "+ output_dir: []const u8"
-    m12: "+ project_name: []const u8"
-    m13: "+ project_root: []const u8"
-    m14: "+ respect_gitignore: bool"
-    m15: "+ rust_merge_inherent_impls: bool"
-    m16: "+ views: []const ViewConfig"
+    "<<struct>>": ""
+    "+ adapters": "[]const AdapterKind"
+    "+ allow_rules": "[]const DenyRule"
+    "+ config_hash": "hash.PrefixedHex"
+    "+ deny_rules": "[]const DenyRule"
+    "+ emit_scene_ir": "bool"
+    "+ extract_mode": "ExtractMode"
+    "+ forbid_cycles": "bool"
+    "+ go_infer_implicit_interfaces": "bool"
+    "+ languages": "[]const []const u8"
+    "+ lsp_timeout_ms": "u32"
+    "+ max_lsp_inflight": "u32"
+    "+ output_dir": "[]const u8"
+    "+ project_name": "[]const u8"
+    "+ project_root": "[]const u8"
+    "+ respect_gitignore": "bool"
+    "+ rust_merge_inherent_impls": "bool"
+    "+ views": "[]const ViewConfig"
   }
   ent_67b0b605aa05b6ef: "LodLevel" {
     shape: class
-    m0: "+ fn fromStr(s: []const u8) !LodLevel"
+    "<<sum-type>>": ""
+    "+ fn fromStr(s: []const u8)": "!LodLevel"
+    "+ L0": ""
+    "+ L1": ""
+    "+ L2": ""
+    "+ L3": ""
   }
   ent_68fae6c46ab06d49: "ViewMode" {
     shape: class
-    m0: "+ fn fromStr(s: []const u8) !ViewMode"
-    m1: "+ fn toStr(self: ViewMode) []const u8"
+    "<<sum-type>>": ""
+    "+ fn fromStr(s: []const u8)": "!ViewMode"
+    "+ fn toStr(self: ViewMode)": "[]const u8"
+    "+ c4_rollup": ""
+    "+ clustered": ""
+    "+ flat": ""
+    "+ n_hop_slice": ""
+    "+ sequence": ""
   }
   ent_6be90e32e826ad80: "VisibilityFilter" {
     shape: class
-    m0: "+ fn fromStr(s: []const u8) !VisibilityFilter"
+    "<<sum-type>>": ""
+    "+ fn fromStr(s: []const u8)": "!VisibilityFilter"
+    "+ all": ""
+    "+ package": ""
+    "+ public": ""
   }
   ent_800a9bd33498a7f6: "ExtractMode" {
     shape: class
-    m0: "+ fn fromStr(s: []const u8) !ExtractMode"
-    m1: "+ fn toStr(self: ExtractMode) []const u8"
+    "<<sum-type>>": ""
+    "+ fn fromStr(s: []const u8)": "!ExtractMode"
+    "+ fn toStr(self: ExtractMode)": "[]const u8"
+    "+ hybrid": ""
+    "+ scip": ""
+    "+ syntax_only": ""
   }
   ent_bafa3ba116212f88: "DenyRule" {
     shape: class
-    m0: "+ from_glob: []const u8"
-    m1: "+ to_glob: []const u8"
+    "<<struct>>": ""
+    "+ from_glob": "[]const u8"
+    "+ to_glob": "[]const u8"
   }
   ent_ca432278d4e99465: "Direction" {
     shape: class
-    m0: "+ fn fromStr(s: []const u8) !Direction"
-    m1: "+ fn toStr(self: Direction) []const u8"
+    "<<sum-type>>": ""
+    "+ fn fromStr(s: []const u8)": "!Direction"
+    "+ fn toStr(self: Direction)": "[]const u8"
+    "+ BT": ""
+    "+ LR": ""
+    "+ RL": ""
+    "+ TB": ""
   }
 }
 
 cluster_src_extract: "src/extract" {
   ent_052eb7e15b8640b6: "ExtractResult" {
     shape: class
-    m0: "+ unresolved: []UnresolvedRef"
+    "<<struct>>": ""
+    "+ unresolved": "[]UnresolvedRef"
   }
   ent_201d0410b80f791b: "Parser" {
     shape: class
-    m0: "+ raw: *TSParser"
-    m1: "+ fn deinit(self: *Parser) void"
-    m2: "+ fn init() !Parser"
-    m3: "+ fn parseString(self: *Parser, source: []const u8) !Tree"
-    m4: "+ fn setLanguage(self: *Parser, lang: *const TSLanguage) bool"
+    "<<struct>>": ""
+    "+ raw": "*TSParser"
+    "+ fn deinit(self: *Parser)": "void"
+    "+ fn init()": "!Parser"
+    "+ fn parseString(self: *Parser, source: []const u8)": "!Tree"
+    "+ fn setLanguage(self: *Parser, lang: *const TSLanguage)": "bool"
   }
   ent_2bc809b8838bcee8: "LspRunSummary" {
     shape: class
-    m0: "+ attempted: usize"
-    m1: "+ remaining_unresolved: usize"
-    m2: "+ resolved: usize"
-    m3: "+ servers_missing: usize"
+    "<<struct>>": ""
+    "+ attempted": "usize"
+    "+ remaining_unresolved": "usize"
+    "+ resolved": "usize"
+    "+ servers_missing": "usize"
   }
   ent_2ccd8abb0c5213b0: "TSQueryCursor" {
     shape: class
+    "<<struct>>": ""
   }
   ent_3840209a03f68c3b: "TSQuery" {
     shape: class
+    "<<struct>>": ""
   }
   ent_41930b046d4af726: "Query" {
     shape: class
-    m0: "+ raw: *TSQuery"
-    m1: "+ fn captureName(self: *const Query, index: u32) []const u8"
-    m2: "+ fn deinit(self: *Query) void"
-    m3: "+ fn init(lang: *const TSLanguage, source: []const u8) !Query"
+    "<<struct>>": ""
+    "+ raw": "*TSQuery"
+    "+ fn captureName(self: *const Query, index: u32)": "[]const u8"
+    "+ fn deinit(self: *Query)": "void"
+    "+ fn init(lang: *const TSLanguage, source: []const u8)": "!Query"
   }
   ent_4cd14e5c626edfe2: "Tree" {
     shape: class
-    m0: "+ raw: *TSTree"
-    m1: "+ fn deinit(self: *Tree) void"
-    m2: "+ fn rootNode(self: *const Tree) Node"
+    "<<struct>>": ""
+    "+ raw": "*TSTree"
+    "+ fn deinit(self: *Tree)": "void"
+    "+ fn rootNode(self: *const Tree)": "Node"
   }
   ent_57c8ece2daec0434: "TSTree" {
     shape: class
+    "<<struct>>": ""
   }
   ent_760936c05fbc9105: "TSNode" {
     shape: class
-    m0: "+ context: [4]u32"
-    m1: "+ id: ?*const anyopaque"
-    m2: "+ tree: ?*const TSTree"
+    "<<struct>>": ""
+    "+ context": "[4]u32"
+    "+ id": "?*const anyopaque"
+    "+ tree": "?*const TSTree"
   }
   ent_77ad2c9e4951aada: "GrammarPack" {
     shape: class
-    m0: "+ language: workspace.Language"
-    m1: "+ query_scm: []const u8"
-    m2: "+ ts_language_fn: LanguageFn"
+    "<<struct>>": ""
+    "+ language": "workspace.Language"
+    "+ query_scm": "[]const u8"
+    "+ ts_language_fn": "LanguageFn"
   }
   ent_7cedf8f717f037f1: "QueryCursor" {
     shape: class
-    m0: "+ raw: *TSQueryCursor"
-    m1: "+ fn deinit(self: *QueryCursor) void"
-    m2: "+ fn exec(self: *QueryCursor, query: *const Query, root: Node) void"
-    m3: "+ fn init() !QueryCursor"
-    m4: "+ fn nextCapture(self: *QueryCursor, out_match: *TSQueryMatch) ?u32"
-    m5: "+ fn nextMatch(self: *QueryCursor) ?TSQueryMatch"
+    "<<struct>>": ""
+    "+ raw": "*TSQueryCursor"
+    "+ fn deinit(self: *QueryCursor)": "void"
+    "+ fn exec(self: *QueryCursor, query: *const Query, root: Node)": "void"
+    "+ fn init()": "!QueryCursor"
+    "+ fn nextCapture(self: *QueryCursor, out_match: *TSQueryMatch)": "?u32"
+    "+ fn nextMatch(self: *QueryCursor)": "?TSQueryMatch"
   }
   ent_7fdb814776a8a06e: "PatchStatus" {
     shape: class
+    "<<sum-type>>": ""
+    "+ not_found": ""
+    "+ resolved": ""
+    "+ server_missing": ""
+    "+ timeout": ""
   }
   ent_809f05b9f08fb567: "Node" {
     shape: class
-    m0: "+ raw: TSNode"
-    m1: "+ fn childByFieldName(self: Node, name: []const u8) ?Node"
-    m2: "+ fn endByte(self: Node) u32"
-    m3: "+ fn endPoint(self: Node) TSPoint"
-    m4: "+ fn isNull(self: Node) bool"
-    m5: "+ fn kind(self: Node) []const u8"
-    m6: "+ fn namedChild(self: Node, idx: u32) Node"
-    m7: "+ fn namedChildCount(self: Node) u32"
-    m8: "+ fn slice(self: Node, source: []const u8) []const u8"
-    m9: "+ fn startByte(self: Node) u32"
-    m10: "+ fn startPoint(self: Node) TSPoint"
+    "<<struct>>": ""
+    "+ raw": "TSNode"
+    "+ fn childByFieldName(self: Node, name: []const u8)": "?Node"
+    "+ fn endByte(self: Node)": "u32"
+    "+ fn endPoint(self: Node)": "TSPoint"
+    "+ fn isNull(self: Node)": "bool"
+    "+ fn kind(self: Node)": "[]const u8"
+    "+ fn namedChild(self: Node, idx: u32)": "Node"
+    "+ fn namedChildCount(self: Node)": "u32"
+    "+ fn slice(self: Node, source: []const u8)": "[]const u8"
+    "+ fn startByte(self: Node)": "u32"
+    "+ fn startPoint(self: Node)": "TSPoint"
+  }
+  ent_88d9cf902b405cd0: "UnresolvedRef" {
+    shape: class
+    "<<struct>>": ""
+    "+ col": "u32"
+    "+ file_node": "ir.NodeId"
+    "+ from_node": "ir.NodeId"
+    "+ kind": "ir.EdgeKind"
+    "+ line": "u32"
+    "+ raw_target": "[]const u8"
+    "+ req_id": "u32"
   }
   ent_959c30f99ecc1fbe: "TSLanguage" {
     shape: class
+    "<<struct>>": ""
   }
   ent_9dfe6fff5fedf245: "TSQueryCapture" {
     shape: class
-    m0: "+ index: u32"
-    m1: "+ node: TSNode"
+    "<<struct>>": ""
+    "+ index": "u32"
+    "+ node": "TSNode"
   }
   ent_b0f246271e37129c: "DecodedFrame" {
     shape: class
-    m0: "+ consumed: usize"
-    m1: "+ payload: []const u8"
+    "<<struct>>": ""
+    "+ consumed": "usize"
+    "+ payload": "[]const u8"
   }
   ent_b4038b5a2fdf9be2: "LspPatch" {
     shape: class
-    m0: "+ req_id: u32"
-    m1: "+ resolved_kind: ir.EdgeKind"
-    m2: "+ status: PatchStatus"
-    m3: "+ target_col: u32"
-    m4: "+ target_line: u32"
-    m5: "+ target_node: ?ir.NodeId"
-    m6: "+ target_uri: ?[]const u8"
+    "<<struct>>": ""
+    "+ req_id": "u32"
+    "+ resolved_kind": "ir.EdgeKind"
+    "+ status": "PatchStatus"
+    "+ target_col": "u32"
+    "+ target_line": "u32"
+    "+ target_node": "?ir.NodeId"
+    "+ target_uri": "?[]const u8"
   }
   ent_b6234052ec65dfd6: "TSParser" {
     shape: class
+    "<<struct>>": ""
   }
   ent_ce0ecc55bee26520: "TSPoint" {
     shape: class
-    m0: "+ column: u32"
-    m1: "+ row: u32"
+    "<<struct>>": ""
+    "+ column": "u32"
+    "+ row": "u32"
   }
   ent_cebe26fbc64cb269: "TSQueryMatch" {
     shape: class
-    m0: "+ capture_count: u16"
-    m1: "+ captures: [*]const TSQueryCapture"
-    m2: "+ id: u32"
-    m3: "+ pattern_index: u16"
-  }
-  ent_f4f2a25ca401c6fe: "UnresolvedRef" {
-    shape: class
-    m0: "+ col: u32"
-    m1: "+ file_node: ir.NodeId"
-    m2: "+ from_node: ir.NodeId"
-    m3: "+ kind: ir.EdgeKind"
-    m4: "+ line: u32"
-    m5: "+ raw_target: []const u8"
-    m6: "+ req_id: u32"
+    "<<struct>>": ""
+    "+ capture_count": "u16"
+    "+ captures": "[*]const TSQueryCapture"
+    "+ id": "u32"
+    "+ pattern_index": "u16"
   }
 }
 
 cluster_src_guardrail: "src/guardrail" {
   ent_6d5bd3d2578462b6: "CycleScc" {
     shape: class
-    m0: "+ members: []const []const u8"
+    "<<struct>>": ""
+    "+ members": "[]const []const u8"
   }
   ent_8cbdf12e29402af8: "DriftStatus" {
     shape: class
+    "<<sum-type>>": ""
+    "+ hash_mismatch": ""
+    "+ in_sync": ""
+    "+ missing_artifact": ""
   }
   ent_d36437474c4ecc38: "GuardrailReport" {
     shape: class
-    m0: "+ cycles: []const CycleScc"
-    m1: "+ violations: []DenyViolation"
-    m2: "+ fn hasFailures(self: GuardrailReport) bool"
+    "<<struct>>": ""
+    "+ cycles": "[]const CycleScc"
+    "+ violations": "[]DenyViolation"
+    "+ fn hasFailures(self: GuardrailReport)": "bool"
   }
   ent_ff041467b6a082cd: "DenyViolation" {
     shape: class
-    m0: "+ from_fqn: []const u8"
-    m1: "+ from_path: []const u8"
-    m2: "+ rule_from: []const u8"
-    m3: "+ rule_to: []const u8"
-    m4: "+ to_fqn: []const u8"
-    m5: "+ to_path: []const u8"
+    "<<struct>>": ""
+    "+ from_fqn": "[]const u8"
+    "+ from_path": "[]const u8"
+    "+ rule_from": "[]const u8"
+    "+ rule_to": "[]const u8"
+    "+ to_fqn": "[]const u8"
+    "+ to_path": "[]const u8"
   }
 }
 
 cluster_src_ir: "src/ir" {
   ent_0a1e7ff29fc57105: "EdgeKind" {
     shape: class
-    m0: "+ fn toStr(self: EdgeKind) []const u8"
+    "<<sum-type>>": ""
+    "+ fn toStr(self: EdgeKind)": "[]const u8"
+    "+ @\"return\"": ""
+    "+ aggregates": ""
+    "+ associates": ""
+    "+ async": ""
+    "+ calls": ""
+    "+ composes": ""
+    "+ depends_on": ""
+    "+ implements": ""
+    "+ inherits": ""
+    "+ re_exports": ""
+    "+ self_call": ""
+    "+ sync": ""
   }
   ent_0d3805a1a734cc1c: "ResolutionKind" {
     shape: class
-    m0: "+ fn toStr(self: ResolutionKind) []const u8"
+    "<<sum-type>>": ""
+    "+ fn toStr(self: ResolutionKind)": "[]const u8"
+    "+ exact_lsp": ""
+    "+ import_resolved": ""
+    "+ scip": ""
+    "+ syntactic_heuristic": ""
+    "+ unresolved": ""
   }
   ent_11f491b23831ea0c: "MemberNode" {
     shape: class
-    m0: "+ kind: MemberKind"
-    m1: "+ name: StringId"
-    m2: "+ owner: NodeId"
-    m3: "+ signature: StringId"
-    m4: "+ type_ref: NodeId"
-    m5: "+ visibility: Visibility"
+    "<<struct>>": ""
+    "+ kind": "MemberKind"
+    "+ name": "StringId"
+    "+ owner": "NodeId"
+    "+ signature": "StringId"
+    "+ type_ref": "NodeId"
+    "+ visibility": "Visibility"
   }
   ent_133f30610f77193a: "EdgeNode" {
     shape: class
-    m0: "+ canonical_id: hash.Digest"
-    m1: "+ from: NodeId"
-    m2: "+ kind: EdgeKind"
-    m3: "+ label: StringId"
-    m4: "+ resolution: ResolutionKind"
-    m5: "+ source_span: SourceSpan"
-    m6: "+ to: NodeId"
+    "<<struct>>": ""
+    "+ canonical_id": "hash.Digest"
+    "+ from": "NodeId"
+    "+ kind": "EdgeKind"
+    "+ label": "StringId"
+    "+ resolution": "ResolutionKind"
+    "+ source_span": "SourceSpan"
+    "+ to": "NodeId"
   }
   ent_600d94ad478af321: "StringPool" {
     shape: class
-    m0: "+ arena: std.mem.Allocator"
-    m1: "+ index: std.StringHashMapUnmanaged(StringId)"
-    m2: "+ strings: std.ArrayList([]const u8)"
-    m3: "+ fn get(self: *const StringPool, id: StringId) []const u8"
-    m4: "+ fn init(arena: std.mem.Allocator) StringPool"
-    m5: "+ fn intern(self: *StringPool, s: []const u8) !StringId"
+    "<<struct>>": ""
+    "+ arena": "std.mem.Allocator"
+    "+ index": "std.StringHashMapUnmanaged(StringId)"
+    "+ strings": "std.ArrayList([]const u8)"
+    "+ fn get(self: *const StringPool, id: StringId)": "[]const u8"
+    "+ fn init(arena: std.mem.Allocator)": "StringPool"
+    "+ fn intern(self: *StringPool, s: []const u8)": "!StringId"
   }
   ent_a804346db8f9adfc: "SemanticGraph" {
     shape: class
-    m0: "+ arena: std.mem.Allocator"
-    m1: "+ edges: std.ArrayList(EdgeNode)"
-    m2: "+ frozen: bool"
-    m3: "+ members: std.ArrayList(MemberNode)"
-    m4: "+ node_index: std.AutoHashMapUnmanaged(hash.Digest, NodeId)"
-    m5: "+ nodes: std.ArrayList(Node)"
-    m6: "+ strings: StringPool"
-    m7: "+ fn addContainer("
-    m8: "+ fn addEdge("
-    m9: "+ fn addMember("
-    m10: "+ fn declarationCount(self: *const SemanticGraph) usize"
-    m11: "+ fn fileOf(self: *const SemanticGraph, id: NodeId) ?NodeId"
-    m12: "+ fn freeze(self: *SemanticGraph) !void"
-    m13: "+ fn init(arena: std.mem.Allocator) SemanticGraph"
-    m14: "+ fn relPathOf(self: *const SemanticGraph, id: NodeId) []const u8"
-    m15: "+ fn upsertNode("
+    "<<struct>>": ""
+    "+ arena": "std.mem.Allocator"
+    "+ edges": "std.ArrayList(EdgeNode)"
+    "+ frozen": "bool"
+    "+ members": "std.ArrayList(MemberNode)"
+    "+ node_index": "std.AutoHashMapUnmanaged(hash.Digest, NodeId)"
+    "+ nodes": "std.ArrayList(Node)"
+    "+ strings": "StringPool"
+    "+ fn addContainer(self: *SemanticGraph, kind: NodeKind, parent: NodeId, name: []const u8, rel_path: []const u8, content_hash: hash.Digest)": "!NodeId"
+    "+ fn addEdge(self: *SemanticGraph, from: NodeId, to: NodeId, kind: EdgeKind, label: []const u8, resolution: ResolutionKind, span: SourceSpan)": "!void"
+    "+ fn addMember(self: *SemanticGraph, owner: NodeId, kind: MemberKind, visibility: Visibility, name: []const u8, signature: []const u8)": "!void"
+    "+ fn declarationCount(self: *const SemanticGraph)": "usize"
+    "+ fn fileOf(self: *const SemanticGraph, id: NodeId)": "?NodeId"
+    "+ fn freeze(self: *SemanticGraph)": "!void"
+    "+ fn init(arena: std.mem.Allocator)": "SemanticGraph"
+    "+ fn relPathOf(self: *const SemanticGraph, id: NodeId)": "[]const u8"
+    "+ fn upsertNode(self: *SemanticGraph, kind: NodeKind, visibility: Visibility, parent: NodeId, name: []const u8, fqn: []const u8, stereotype: []const u8, span: SourceSpan)": "!NodeId"
   }
   ent_bddfaff4135b920a: "NodeKind" {
     shape: class
-    m0: "+ fn isContainer(self: NodeKind) bool"
-    m1: "+ fn isDeclaration(self: NodeKind) bool"
-    m2: "+ fn stereotype(self: NodeKind) []const u8"
+    "<<sum-type>>": ""
+    "+ fn isContainer(self: NodeKind)": "bool"
+    "+ fn isDeclaration(self: NodeKind)": "bool"
+    "+ fn stereotype(self: NodeKind)": "[]const u8"
+    "+ @\"struct\"": ""
+    "+ class": ""
+    "+ directory": ""
+    "+ enum_sum": ""
+    "+ external_stub": ""
+    "+ file": ""
+    "+ function": ""
+    "+ interface": ""
+    "+ module": ""
+    "+ namespace": ""
+    "+ package": ""
+    "+ trait": ""
+    "+ type_alias": ""
+    "+ workspace": ""
   }
   ent_c5a4383bddc2d120: "MemberKind" {
     shape: class
+    "<<sum-type>>": ""
+    "+ @\"export\"": ""
+    "+ associated_type": ""
+    "+ field": ""
+    "+ method": ""
+    "+ variant": ""
   }
   ent_d5678fd0df0d7547: "SourceSpan" {
     shape: class
-    m0: "+ col: u32"
-    m1: "+ end_col: u32"
-    m2: "+ end_line: u32"
-    m3: "+ file_node: NodeId"
-    m4: "+ line: u32"
+    "<<struct>>": ""
+    "+ col": "u32"
+    "+ end_col": "u32"
+    "+ end_line": "u32"
+    "+ file_node": "NodeId"
+    "+ line": "u32"
   }
   ent_d97b31009ddf60ac: "Visibility" {
     shape: class
-    m0: "+ fn symbol(self: Visibility) []const u8"
+    "<<sum-type>>": ""
+    "+ fn symbol(self: Visibility)": "[]const u8"
+    "+ package": ""
+    "+ private": ""
+    "+ public": ""
   }
   ent_db7eacb7f1778c2b: "Node" {
     shape: class
-    m0: "+ canonical_id: hash.Digest"
-    m1: "+ content_hash: hash.Digest"
-    m2: "+ fqn: StringId"
-    m3: "+ kind: NodeKind"
-    m4: "+ member_len: u32"
-    m5: "+ member_start: u32"
-    m6: "+ name: StringId"
-    m7: "+ parent: NodeId"
-    m8: "+ primary_span: SourceSpan"
-    m9: "+ rel_path: StringId"
-    m10: "+ stereotype: StringId"
-    m11: "+ visibility: Visibility"
+    "<<struct>>": ""
+    "+ canonical_id": "hash.Digest"
+    "+ content_hash": "hash.Digest"
+    "+ fqn": "StringId"
+    "+ kind": "NodeKind"
+    "+ member_len": "u32"
+    "+ member_start": "u32"
+    "+ name": "StringId"
+    "+ parent": "NodeId"
+    "+ primary_span": "SourceSpan"
+    "+ rel_path": "StringId"
+    "+ stereotype": "StringId"
+    "+ visibility": "Visibility"
   }
 }
 
 cluster_src_scene: "src/scene" {
   ent_11f791c4f263010a: "DiffStatus" {
     shape: class
+    "<<sum-type>>": ""
+    "+ hash_mismatch": ""
+    "+ in_sync": ""
+    "+ missing_artifact": ""
   }
   ent_170775bbfe1a72bf: "SourceRef" {
     shape: class
-    m0: "+ col: u32"
-    m1: "+ end_col: u32"
-    m2: "+ end_line: u32"
-    m3: "+ line: u32"
-    m4: "+ path: []const u8"
+    "<<struct>>": ""
+    "+ col": "u32"
+    "+ end_col": "u32"
+    "+ end_line": "u32"
+    "+ line": "u32"
+    "+ path": "[]const u8"
   }
   ent_3387065c72393f5f: "EdgeDelta" {
     shape: class
-    m0: "+ from: []const u8"
-    m1: "+ id: []const u8"
-    m2: "+ kind: []const u8"
-    m3: "+ label: []const u8"
-    m4: "+ to: []const u8"
+    "<<struct>>": ""
+    "+ from": "[]const u8"
+    "+ id": "[]const u8"
+    "+ kind": "[]const u8"
+    "+ label": "[]const u8"
+    "+ to": "[]const u8"
   }
   ent_3e89200cfe1a379f: "Cluster" {
     shape: class
-    m0: "+ id: []const u8"
-    m1: "+ kind: ClusterKind"
-    m2: "+ label: []const u8"
-    m3: "+ parent_id: ?[]const u8"
+    "<<struct>>": ""
+    "+ id": "[]const u8"
+    "+ kind": "ClusterKind"
+    "+ label": "[]const u8"
+    "+ parent_id": "?[]const u8"
   }
   ent_3fdec1251e51868b: "CompartmentKind" {
     shape: class
-    m0: "+ fn toStr(self: CompartmentKind) []const u8"
+    "<<sum-type>>": ""
+    "+ fn toStr(self: CompartmentKind)": "[]const u8"
+    "+ exports": ""
+    "+ fields": ""
+    "+ methods": ""
+    "+ variants": ""
   }
   ent_4e6587c922bb4abb: "SceneIR" {
     shape: class
-    m0: "+ clusters: []Cluster"
-    m1: "+ config_hash: hash.PrefixedHex"
-    m2: "+ content_hash: hash.PrefixedHex"
-    m3: "+ diagram_kind: []const u8"
-    m4: "+ direction: config.Direction"
-    m5: "+ edges: []Edge"
-    m6: "+ finalized: bool"
-    m7: "+ mode: config.ViewMode"
-    m8: "+ nodes: []Node"
-    m9: "+ schema_version: []const u8"
-    m10: "+ sources: []SourceEntry"
-    m11: "+ view_name: []const u8"
-    m12: "+ fn finalize(self: *SceneIR, allocator: std.mem.Allocator) !void"
-    m13: "+ fn serializeCanonical(self: *const SceneIR, writer: *std.Io.Writer) !void"
+    "<<struct>>": ""
+    "+ clusters": "[]Cluster"
+    "+ config_hash": "hash.PrefixedHex"
+    "+ content_hash": "hash.PrefixedHex"
+    "+ diagram_kind": "[]const u8"
+    "+ direction": "config.Direction"
+    "+ edges": "[]Edge"
+    "+ finalized": "bool"
+    "+ mode": "config.ViewMode"
+    "+ nodes": "[]Node"
+    "+ schema_version": "[]const u8"
+    "+ sources": "[]SourceEntry"
+    "+ view_name": "[]const u8"
+    "+ fn finalize(self: *SceneIR, allocator: std.mem.Allocator)": "!void"
+    "+ fn serializeCanonical(self: *const SceneIR, writer: *std.Io.Writer)": "!void"
   }
   ent_5baebb02fe009728: "SceneDiff" {
     shape: class
-    m0: "+ committed_hash: ?[]const u8"
-    m1: "+ edges_added: []const EdgeDelta"
-    m2: "+ edges_removed: []const EdgeDelta"
-    m3: "+ expected_hash: []const u8"
-    m4: "+ nodes_added: []const NodeDelta"
-    m5: "+ nodes_modified: []const NodeModDelta"
-    m6: "+ nodes_removed: []const NodeDelta"
-    m7: "+ sources_changed: []const SourceDelta"
-    m8: "+ status: DiffStatus"
-    m9: "+ view_name: []const u8"
-    m10: "+ fn hasDrift(self: SceneDiff) bool"
-    m11: "+ fn writeHuman(self: SceneDiff, writer: *std.Io.Writer) !void"
-    m12: "+ fn writeJson(self: SceneDiff, writer: *std.Io.Writer) !void"
+    "<<struct>>": ""
+    "+ committed_hash": "?[]const u8"
+    "+ edges_added": "[]const EdgeDelta"
+    "+ edges_removed": "[]const EdgeDelta"
+    "+ expected_hash": "[]const u8"
+    "+ nodes_added": "[]const NodeDelta"
+    "+ nodes_modified": "[]const NodeModDelta"
+    "+ nodes_removed": "[]const NodeDelta"
+    "+ sources_changed": "[]const SourceDelta"
+    "+ status": "DiffStatus"
+    "+ view_name": "[]const u8"
+    "+ fn hasDrift(self: SceneDiff)": "bool"
+    "+ fn writeHuman(self: SceneDiff, writer: *std.Io.Writer)": "!void"
+    "+ fn writeJson(self: SceneDiff, writer: *std.Io.Writer)": "!void"
   }
   ent_7fe16f1c9ec09d9a: "Node" {
     shape: class
-    m0: "+ cluster_id: ?[]const u8"
-    m1: "+ compartments: []const Compartment"
-    m2: "+ id: []const u8"
-    m3: "+ source_ref: SourceRef"
-    m4: "+ stereotypes: []const []const u8"
-    m5: "+ title: []const u8"
+    "<<struct>>": ""
+    "+ cluster_id": "?[]const u8"
+    "+ compartments": "[]const Compartment"
+    "+ id": "[]const u8"
+    "+ source_ref": "SourceRef"
+    "+ stereotypes": "[]const []const u8"
+    "+ title": "[]const u8"
   }
   ent_84c0c4f46a4e4756: "NodeModDelta" {
     shape: class
-    m0: "+ detail: []const u8"
-    m1: "+ id: []const u8"
-    m2: "+ line: u32"
-    m3: "+ path: []const u8"
-    m4: "+ title: []const u8"
+    "<<struct>>": ""
+    "+ detail": "[]const u8"
+    "+ id": "[]const u8"
+    "+ line": "u32"
+    "+ path": "[]const u8"
+    "+ title": "[]const u8"
   }
   ent_9ba134d89272484e: "SourceEntry" {
     shape: class
-    m0: "+ content_hash: hash.PrefixedHex"
-    m1: "+ path: []const u8"
+    "<<struct>>": ""
+    "+ content_hash": "hash.PrefixedHex"
+    "+ path": "[]const u8"
   }
   ent_9de8819e88f4625a: "Edge" {
     shape: class
-    m0: "+ from: []const u8"
-    m1: "+ id: []const u8"
-    m2: "+ kind: []const u8"
-    m3: "+ label: []const u8"
-    m4: "+ multiplicity: []const u8"
-    m5: "+ resolution: []const u8"
-    m6: "+ seq: ?u32"
-    m7: "+ to: []const u8"
+    "<<struct>>": ""
+    "+ from": "[]const u8"
+    "+ id": "[]const u8"
+    "+ kind": "[]const u8"
+    "+ label": "[]const u8"
+    "+ multiplicity": "[]const u8"
+    "+ resolution": "[]const u8"
+    "+ seq": "?u32"
+    "+ to": "[]const u8"
   }
   ent_a5e8bf9ce7b99863: "Compartment" {
     shape: class
-    m0: "+ items: []const []const u8"
-    m1: "+ kind: CompartmentKind"
+    "<<struct>>": ""
+    "+ items": "[]const []const u8"
+    "+ kind": "CompartmentKind"
   }
   ent_c2ebf9de027026fa: "ClusterKind" {
     shape: class
-    m0: "+ fn toStr(self: ClusterKind) []const u8"
+    "<<sum-type>>": ""
+    "+ fn toStr(self: ClusterKind)": "[]const u8"
+    "+ external_group": ""
+    "+ folder": ""
+    "+ namespace": ""
+    "+ package": ""
   }
   ent_cafbce1a706237cb: "NodeDelta" {
     shape: class
-    m0: "+ id: []const u8"
-    m1: "+ line: u32"
-    m2: "+ path: []const u8"
-    m3: "+ title: []const u8"
+    "<<struct>>": ""
+    "+ id": "[]const u8"
+    "+ line": "u32"
+    "+ path": "[]const u8"
+    "+ title": "[]const u8"
   }
   ent_fd5b5fbca9ae937d: "SourceDelta" {
     shape: class
-    m0: "+ change: []const u8"
-    m1: "+ new_hash: ?[]const u8"
-    m2: "+ old_hash: ?[]const u8"
-    m3: "+ path: []const u8"
+    "<<struct>>": ""
+    "+ change": "[]const u8"
+    "+ new_hash": "?[]const u8"
+    "+ old_hash": "?[]const u8"
+    "+ path": "[]const u8"
   }
 }
 
 cluster_src_sys: "src/sys" {
   ent_49840e6ec4114b5c: "MultiplexerConfig" {
     shape: class
-    m0: "+ max_inflight: u32"
-    m1: "+ poll_interval_ms: u32"
+    "<<struct>>": ""
+    "+ max_inflight": "u32"
+    "+ poll_interval_ms": "u32"
   }
   ent_f93b0faf95cc6334: "LspServerSpec" {
     shape: class
-    m0: "+ argv: []const []const u8"
-    m1: "+ language_id: []const u8"
-    m2: "+ timeout_ms: u32"
-    m3: "+ workspace_root: []const u8"
+    "<<struct>>": ""
+    "+ argv": "[]const []const u8"
+    "+ language_id": "[]const u8"
+    "+ timeout_ms": "u32"
+    "+ workspace_root": "[]const u8"
   }
 }
 
 cluster_src_telemetry: "src/telemetry" {
   ent_17b679185058685b: "CouplingMetric" {
     shape: class
-    m0: "+ ca: u32"
-    m1: "+ ce: u32"
-    m2: "+ instability: f64"
-    m3: "+ rel_path: []const u8"
+    "<<struct>>": ""
+    "+ ca": "u32"
+    "+ ce": "u32"
+    "+ instability": "f64"
+    "+ rel_path": "[]const u8"
   }
   ent_c940b3f7f92906e5: "TraceSpan" {
     shape: class
-    m0: "+ cat: []const u8"
-    m1: "+ dur_us: u64"
-    m2: "+ name: []const u8"
-    m3: "+ tid: u32"
-    m4: "+ ts_us: u64"
+    "<<struct>>": ""
+    "+ cat": "[]const u8"
+    "+ dur_us": "u64"
+    "+ name": "[]const u8"
+    "+ tid": "u32"
+    "+ ts_us": "u64"
   }
   ent_f2f3709fde417cff: "ResolutionStats" {
     shape: class
-    m0: "+ exact_lsp: usize"
-    m1: "+ import_resolved: usize"
-    m2: "+ scip: usize"
-    m3: "+ syntactic: usize"
-    m4: "+ total_edges: usize"
-    m5: "+ unresolved: usize"
+    "<<struct>>": ""
+    "+ exact_lsp": "usize"
+    "+ import_resolved": "usize"
+    "+ scip": "usize"
+    "+ syntactic": "usize"
+    "+ total_edges": "usize"
+    "+ unresolved": "usize"
   }
 }
 
 cluster_src_view: "src/view" {
   ent_2e82df011efd0e2d: "DropRecord" {
     shape: class
-    m0: "+ reason: DropReason"
-    m1: "+ rule: []const u8"
-    m2: "+ target_id: []const u8"
-    m3: "+ target_kind: []const u8"
+    "<<struct>>": ""
+    "+ reason": "DropReason"
+    "+ rule": "[]const u8"
+    "+ target_id": "[]const u8"
+    "+ target_kind": "[]const u8"
   }
   ent_36fb1e05c6f98d7a: "ProjectionOutput" {
     shape: class
-    m0: "+ drops: []DropRecord"
-    m1: "+ scene_ir: scene.SceneIR"
+    "<<struct>>": ""
+    "+ drops": "[]DropRecord"
+    "+ scene_ir": "scene.SceneIR"
   }
   ent_c3b7bd5e739e02a5: "DropReason" {
     shape: class
-    m0: "+ fn toStr(self: DropReason) []const u8"
+    "<<sum-type>>": ""
+    "+ fn toStr(self: DropReason)": "[]const u8"
+    "+ exclude_glob": ""
+    "+ hop_limit": ""
+    "+ lod_filtered": ""
+    "+ multi_edge_aggregated": ""
+    "+ visibility_filtered": ""
   }
 }
 
 cluster_src_workspace: "src/workspace" {
   ent_1fa21a06f9d27ec9: "CacheLevel" {
     shape: class
-    m0: "+ fn dirName(self: CacheLevel) []const u8"
-    m1: "+ fn ext(self: CacheLevel) []const u8"
-    m2: "+ fn maxReadBytes(self: CacheLevel) usize"
+    "<<sum-type>>": ""
+    "+ fn dirName(self: CacheLevel)": "[]const u8"
+    "+ fn ext(self: CacheLevel)": "[]const u8"
+    "+ fn maxReadBytes(self: CacheLevel)": "usize"
+    "+ l1": ""
+    "+ l2": ""
+    "+ l3": ""
   }
   ent_36951da76bf8d72e: "WalkOptions" {
     shape: class
-    m0: "+ exclude_globs: []const []const u8"
-    m1: "+ include_globs: []const []const u8"
-    m2: "+ languages: []const []const u8"
-    m3: "+ respect_gitignore: bool"
+    "<<struct>>": ""
+    "+ exclude_globs": "[]const []const u8"
+    "+ include_globs": "[]const []const u8"
+    "+ languages": "[]const []const u8"
+    "+ respect_gitignore": "bool"
   }
   ent_649f24bdda4b342e: "Language" {
     shape: class
-    m0: "+ fn defaultLspCommand(self: Language) ?[]const []const u8"
-    m1: "+ fn fromExtension(rel_path: []const u8) Language"
-    m2: "+ fn grammarVersion(self: Language) []const u8"
+    "<<sum-type>>": ""
+    "+ fn defaultLspCommand(self: Language)": "?[]const []const u8"
+    "+ fn fromExtension(rel_path: []const u8)": "Language"
+    "+ fn grammarVersion(self: Language)": "[]const u8"
+    "+ cpp": ""
+    "+ go": ""
+    "+ java": ""
+    "+ python": ""
+    "+ rust": ""
+    "+ typescript": ""
+    "+ unknown": ""
+    "+ zig": ""
   }
   ent_6ab537640520192e: "FileEntry" {
     shape: class
-    m0: "+ bytes: []const u8"
-    m1: "+ content_hash: hash.Digest"
-    m2: "+ file_id: u32"
-    m3: "+ l1_cache_key: hash.Digest"
-    m4: "+ language: Language"
-    m5: "+ rel_path: []const u8"
+    "<<struct>>": ""
+    "+ bytes": "[]const u8"
+    "+ content_hash": "hash.Digest"
+    "+ file_id": "u32"
+    "+ l1_cache_key": "hash.Digest"
+    "+ language": "Language"
+    "+ rel_path": "[]const u8"
   }
 }
 
-cluster_src_extract.ent_052eb7e15b8640b6 -> cluster_src_extract.ent_f4f2a25ca401c6fe: "UnresolvedRef"
-cluster_src_ir.ent_db7eacb7f1778c2b -> cluster_src_ir.ent_bddfaff4135b920a: "NodeKind"
-cluster_src_extract.ent_cebe26fbc64cb269 -> cluster_src_extract.ent_9dfe6fff5fedf245: "TSQueryCapture"
-cluster_src_extract.ent_f4f2a25ca401c6fe -> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind"
-cluster_src_ir.ent_11f491b23831ea0c -> cluster_src_ir.ent_c5a4383bddc2d120: "MemberKind"
-cluster_src_scene.ent_7fe16f1c9ec09d9a -> cluster_src_scene.ent_170775bbfe1a72bf: "SourceRef"
-cluster_src_scene.ent_7fe16f1c9ec09d9a -> cluster_src_scene.ent_a5e8bf9ce7b99863: "Compartment"
-cluster_src_guardrail.ent_d36437474c4ecc38 -> cluster_src_guardrail.ent_ff041467b6a082cd: "DenyViolation"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_11f791c4f263010a: "DiffStatus"
-cluster_src_extract.ent_809f05b9f08fb567 -> cluster_src_extract.ent_760936c05fbc9105: "TSNode"
-cluster_src_config.ent_5bb768ea0498dfcf -> cluster_src_config.ent_800a9bd33498a7f6: "ExtractMode"
-cluster_src_extract.ent_77ad2c9e4951aada -> cluster_src_workspace.ent_649f24bdda4b342e: "Language"
-cluster_src_guardrail.ent_d36437474c4ecc38 -> cluster_src_guardrail.ent_6d5bd3d2578462b6: "CycleScc"
-cluster_src_ir.ent_db7eacb7f1778c2b -> cluster_src_ir.ent_d97b31009ddf60ac: "Visibility"
-cluster_src_scene.ent_4e6587c922bb4abb -> cluster_src_scene.ent_3e89200cfe1a379f: "Cluster"
-cluster_src_view.ent_2e82df011efd0e2d -> cluster_src_view.ent_c3b7bd5e739e02a5: "DropReason"
-cluster_src_ir.ent_133f30610f77193a -> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind"
-cluster_src_extract.ent_9dfe6fff5fedf245 -> cluster_src_extract.ent_760936c05fbc9105: "TSNode"
-cluster_src_ir.ent_a804346db8f9adfc -> cluster_src_ir.ent_db7eacb7f1778c2b: "Node"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_fd5b5fbca9ae937d: "SourceDelta"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_3387065c72393f5f: "EdgeDelta"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_3387065c72393f5f: "EdgeDelta"
-cluster_src_ir.ent_133f30610f77193a -> cluster_src_ir.ent_d5678fd0df0d7547: "SourceSpan"
-cluster_src_ir.ent_a804346db8f9adfc -> cluster_src_ir.ent_600d94ad478af321: "StringPool"
-cluster_src_extract.ent_7cedf8f717f037f1 -> cluster_src_extract.ent_2ccd8abb0c5213b0: "TSQueryCursor"
-cluster_src_workspace.ent_6ab537640520192e -> cluster_src_workspace.ent_649f24bdda4b342e: "Language"
-cluster_src_extract.ent_41930b046d4af726 -> cluster_src_extract.ent_3840209a03f68c3b: "TSQuery"
-cluster_src_scene.ent_4e6587c922bb4abb -> cluster_src_scene.ent_9ba134d89272484e: "SourceEntry"
-cluster_src_scene.ent_a5e8bf9ce7b99863 -> cluster_src_scene.ent_3fdec1251e51868b: "CompartmentKind"
-cluster_src_ir.ent_133f30610f77193a -> cluster_src_ir.ent_0d3805a1a734cc1c: "ResolutionKind"
-cluster_src_ir.ent_11f491b23831ea0c -> cluster_src_ir.ent_d97b31009ddf60ac: "Visibility"
-cluster_src_config.ent_2d6f2089e1b9022c -> cluster_src_config.ent_ca432278d4e99465: "Direction"
-cluster_src_scene.ent_4e6587c922bb4abb -> cluster_src_scene.ent_7fe16f1c9ec09d9a: "Node"
-cluster_src_config.ent_2d6f2089e1b9022c -> cluster_src_config.ent_6be90e32e826ad80: "VisibilityFilter"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_84c0c4f46a4e4756: "NodeModDelta"
-cluster_src_extract.ent_b4038b5a2fdf9be2 -> cluster_src_extract.ent_7fdb814776a8a06e: "PatchStatus"
-cluster_src_ir.ent_a804346db8f9adfc -> cluster_src_ir.ent_11f491b23831ea0c: "MemberNode"
-cluster_src_extract.ent_760936c05fbc9105 -> cluster_src_extract.ent_57c8ece2daec0434: "TSTree"
-cluster_src_extract.ent_201d0410b80f791b -> cluster_src_extract.ent_b6234052ec65dfd6: "TSParser"
-cluster_src_ir.ent_a804346db8f9adfc -> cluster_src_ir.ent_133f30610f77193a: "EdgeNode"
-cluster_src_config.ent_2d6f2089e1b9022c -> cluster_src_config.ent_68fae6c46ab06d49: "ViewMode"
-cluster_src_scene.ent_3e89200cfe1a379f -> cluster_src_scene.ent_c2ebf9de027026fa: "ClusterKind"
-cluster_src_config.ent_5bb768ea0498dfcf -> cluster_src_config.ent_122b13d0b408dfc6: "AdapterKind"
-cluster_src_config.ent_5bb768ea0498dfcf -> cluster_src_config.ent_bafa3ba116212f88: "DenyRule"
-cluster_src_config.ent_5bb768ea0498dfcf -> cluster_src_config.ent_bafa3ba116212f88: "DenyRule"
-cluster_src_extract.ent_b4038b5a2fdf9be2 -> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind"
-cluster_src_scene.ent_4e6587c922bb4abb -> cluster_src_scene.ent_9de8819e88f4625a: "Edge"
-cluster_src_config.ent_5bb768ea0498dfcf -> cluster_src_config.ent_2d6f2089e1b9022c: "ViewConfig"
-cluster_src_config.ent_2d6f2089e1b9022c -> cluster_src_config.ent_67b0b605aa05b6ef: "LodLevel"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_cafbce1a706237cb: "NodeDelta"
-cluster_src_scene.ent_5baebb02fe009728 -> cluster_src_scene.ent_cafbce1a706237cb: "NodeDelta"
-cluster_src_ir.ent_db7eacb7f1778c2b -> cluster_src_ir.ent_d5678fd0df0d7547: "SourceSpan"
-cluster_src_extract.ent_4cd14e5c626edfe2 -> cluster_src_extract.ent_57c8ece2daec0434: "TSTree"
-cluster_src_view.ent_36fb1e05c6f98d7a -> cluster_src_view.ent_2e82df011efd0e2d: "DropRecord"
+cluster_src_view.ent_36fb1e05c6f98d7a <-> cluster_src_scene.ent_4e6587c922bb4abb: "SceneIR" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_config.ent_ca432278d4e99465: "Direction" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_db7eacb7f1778c2b <-> cluster_src_ir.ent_bddfaff4135b920a: "NodeKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_cebe26fbc64cb269 <-> cluster_src_extract.ent_9dfe6fff5fedf245: "TSQueryCapture" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_11f491b23831ea0c <-> cluster_src_ir.ent_c5a4383bddc2d120: "MemberKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_7fe16f1c9ec09d9a <-> cluster_src_scene.ent_170775bbfe1a72bf: "SourceRef" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_7fe16f1c9ec09d9a <-> cluster_src_scene.ent_a5e8bf9ce7b99863: "Compartment" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_guardrail.ent_d36437474c4ecc38 <-> cluster_src_guardrail.ent_ff041467b6a082cd: "DenyViolation" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_11f791c4f263010a: "DiffStatus" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_809f05b9f08fb567 <-> cluster_src_extract.ent_760936c05fbc9105: "TSNode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_5bb768ea0498dfcf <-> cluster_src_config.ent_800a9bd33498a7f6: "ExtractMode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_77ad2c9e4951aada <-> cluster_src_workspace.ent_649f24bdda4b342e: "Language" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_guardrail.ent_d36437474c4ecc38 <-> cluster_src_guardrail.ent_6d5bd3d2578462b6: "CycleScc" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_db7eacb7f1778c2b <-> cluster_src_ir.ent_d97b31009ddf60ac: "Visibility" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_scene.ent_3e89200cfe1a379f: "Cluster" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_view.ent_2e82df011efd0e2d <-> cluster_src_view.ent_c3b7bd5e739e02a5: "DropReason" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_133f30610f77193a <-> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_9dfe6fff5fedf245 <-> cluster_src_extract.ent_760936c05fbc9105: "TSNode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_a804346db8f9adfc <-> cluster_src_ir.ent_db7eacb7f1778c2b: "Node" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_fd5b5fbca9ae937d: "SourceDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_3387065c72393f5f: "EdgeDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_3387065c72393f5f: "EdgeDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_88d9cf902b405cd0 <-> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_133f30610f77193a <-> cluster_src_ir.ent_d5678fd0df0d7547: "SourceSpan" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_a804346db8f9adfc <-> cluster_src_ir.ent_600d94ad478af321: "StringPool" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_7cedf8f717f037f1 <-> cluster_src_extract.ent_2ccd8abb0c5213b0: "TSQueryCursor" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_workspace.ent_6ab537640520192e <-> cluster_src_workspace.ent_649f24bdda4b342e: "Language" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_41930b046d4af726 <-> cluster_src_extract.ent_3840209a03f68c3b: "TSQuery" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_scene.ent_9ba134d89272484e: "SourceEntry" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_config.ent_68fae6c46ab06d49: "ViewMode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_a5e8bf9ce7b99863 <-> cluster_src_scene.ent_3fdec1251e51868b: "CompartmentKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_133f30610f77193a <-> cluster_src_ir.ent_0d3805a1a734cc1c: "ResolutionKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_11f491b23831ea0c <-> cluster_src_ir.ent_d97b31009ddf60ac: "Visibility" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_052eb7e15b8640b6 <-> cluster_src_extract.ent_88d9cf902b405cd0: "UnresolvedRef" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_2d6f2089e1b9022c <-> cluster_src_config.ent_ca432278d4e99465: "Direction" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_scene.ent_7fe16f1c9ec09d9a: "Node" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_2d6f2089e1b9022c <-> cluster_src_config.ent_6be90e32e826ad80: "VisibilityFilter" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_84c0c4f46a4e4756: "NodeModDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_b4038b5a2fdf9be2 <-> cluster_src_extract.ent_7fdb814776a8a06e: "PatchStatus" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_a804346db8f9adfc <-> cluster_src_ir.ent_11f491b23831ea0c: "MemberNode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_760936c05fbc9105 <-> cluster_src_extract.ent_57c8ece2daec0434: "TSTree" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_201d0410b80f791b <-> cluster_src_extract.ent_b6234052ec65dfd6: "TSParser" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_a804346db8f9adfc <-> cluster_src_ir.ent_133f30610f77193a: "EdgeNode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_2d6f2089e1b9022c <-> cluster_src_config.ent_68fae6c46ab06d49: "ViewMode" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_3e89200cfe1a379f <-> cluster_src_scene.ent_c2ebf9de027026fa: "ClusterKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_5bb768ea0498dfcf <-> cluster_src_config.ent_122b13d0b408dfc6: "AdapterKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_5bb768ea0498dfcf <-> cluster_src_config.ent_bafa3ba116212f88: "DenyRule" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_5bb768ea0498dfcf <-> cluster_src_config.ent_bafa3ba116212f88: "DenyRule" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_b4038b5a2fdf9be2 <-> cluster_src_ir.ent_0a1e7ff29fc57105: "EdgeKind" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_4e6587c922bb4abb <-> cluster_src_scene.ent_9de8819e88f4625a: "Edge" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_5bb768ea0498dfcf <-> cluster_src_config.ent_2d6f2089e1b9022c: "ViewConfig" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_config.ent_2d6f2089e1b9022c <-> cluster_src_config.ent_67b0b605aa05b6ef: "LodLevel" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_cafbce1a706237cb: "NodeDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_scene.ent_5baebb02fe009728 <-> cluster_src_scene.ent_cafbce1a706237cb: "NodeDelta" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_ir.ent_db7eacb7f1778c2b <-> cluster_src_ir.ent_d5678fd0df0d7547: "SourceSpan" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_extract.ent_4cd14e5c626edfe2 <-> cluster_src_extract.ent_57c8ece2daec0434: "TSTree" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
+cluster_src_view.ent_36fb1e05c6f98d7a <-> cluster_src_view.ent_2e82df011efd0e2d: "DropRecord" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }
