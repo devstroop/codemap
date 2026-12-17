@@ -1,0 +1,29 @@
+[project]
+name = "codemap"
+root = "."
+languages = ["zig"]
+respect_gitignore = true
+
+[extract]
+mode = "hybrid"
+lsp_timeout_ms = 5000
+
+[views.codemap_architecture]
+mode = "clustered"
+lod = "L2"
+include = ["src/**"]
+visibility = "public"
+aggregate_multi_edges = true
+group_depth = 2
+
+[guardrails]
+forbid_cycles = true
+deny = [
+  "src/ir/** -> src/emit/**",
+  "src/view/** -> src/extract/**",
+]
+
+[output]
+dir = "docs/diagrams"
+emit_scene_ir = true
+adapters = ["d2", "mermaid"]
