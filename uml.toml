@@ -8,6 +8,16 @@ respect_gitignore = true
 mode = "hybrid"
 lsp_timeout_ms = 5000
 
+[views.codemap_c4]
+mode = "c4-rollup"
+lod = "L1"
+include = ["src/**"]
+exclude = ["src/main.zig", "src/root.zig"]
+visibility = "public"
+edges = ["composes", "depends_on"]
+aggregate_multi_edges = true
+group_depth = 2
+
 [views.codemap_architecture]
 mode = "clustered"
 lod = "L2"
@@ -19,8 +29,34 @@ group_depth = 2
 [guardrails]
 forbid_cycles = true
 deny = [
+  "src/sys/** -> src/config/**",
+  "src/sys/** -> src/workspace/**",
+  "src/sys/** -> src/ir/**",
+  "src/sys/** -> src/extract/**",
+  "src/sys/** -> src/scene/**",
+  "src/sys/** -> src/view/**",
+  "src/sys/** -> src/guardrail/**",
+  "src/sys/** -> src/emit/**",
+  "src/sys/** -> src/telemetry/**",
+  "src/config/** -> src/ir/**",
+  "src/config/** -> src/extract/**",
+  "src/config/** -> src/scene/**",
+  "src/config/** -> src/view/**",
+  "src/config/** -> src/emit/**",
+  "src/ir/** -> src/extract/**",
+  "src/ir/** -> src/view/**",
+  "src/ir/** -> src/guardrail/**",
+  "src/ir/** -> src/scene/**",
   "src/ir/** -> src/emit/**",
+  "src/scene/** -> src/extract/**",
+  "src/scene/** -> src/view/**",
+  "src/scene/** -> src/emit/**",
   "src/view/** -> src/extract/**",
+  "src/view/** -> src/emit/**",
+  "src/emit/** -> src/extract/**",
+  "src/emit/** -> src/ir/**",
+  "src/emit/** -> src/view/**",
+  "src/emit/** -> src/guardrail/**",
 ]
 
 [output]
