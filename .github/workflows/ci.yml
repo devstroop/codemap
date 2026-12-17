@@ -1,0 +1,46 @@
+name: codemap CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  test-and-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install libtree-sitter-dev
+        run: sudo apt-get update && sudo apt-get install -y libtree-sitter-dev
+
+      - name: Setup Zig 0.17.0
+        uses: mlugg/setup-zig@v1
+        with:
+          version: 0.17.0
+
+      - name: Cache Zig build artifacts
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/zig
+            .zig-cache
+          key: ${{ runner.os }}-zig-0.17.0-${{ hashFiles('build.zig', 'build.zig.zon', 'src/**', 'vendor/grammars/**') }}
+          restore-keys: |
+            ${{ runner.os }}-zig-0.17.0-
+
+      - name: Check Zig formatting
+        run: zig fmt --check src build.zig
+
+      - name: Run unit, golden, LSP, and determinism tests (Tree-sitter enabled)
+        run: zig build test -Dtreesitter=true
+
+      - name: Run unit, golden, LSP, and determinism tests (Tree-sitter disabled)
+        run: zig build test -Dtreesitter=false
+
+      - name: Check architectural guardrails & Scene IR drift (JSON)
+        run: zig build run -- check --fail-on-drift --json --no-lsp
+
+      - name: Verify zero structural drift via codemap diff (JSON)
+        run: zig build run -- diff --json --no-lsp

@@ -1,0 +1,15 @@
+# Zig build & cache artifacts
+**/.zig-cache/
+**/zig-out/
+
+# CodeMap local runtime caches & telemetry (per hygiene spec)
+**/.codemap/cache/
+**/.codemap/telemetry/
+
+# OS & editor noise
+.DS_Store
+._*
+Thumbs.db
+*.swp
+*.swo
+*~
