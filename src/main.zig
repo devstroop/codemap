@@ -299,12 +299,12 @@ fn runCheck(arena: std.mem.Allocator, io: Io, sub_args: []const []const u8, stdo
     const report = try codemap.guardrail.evaluate(arena, &g, cfg);
     const stats = codemap.telemetry.computeResolutionStats(&g);
 
-    var diffs: std.ArrayList(codemap.scene.diff.SceneDiff) = .empty;
+    var diffs: std.ArrayList(codemap.scene_diff.SceneDiff) = .empty;
     var drifted = false;
     if (fail_on_drift or explain_drift or json_output) {
         for (cfg.views) |v| {
             const proj = try codemap.view.projectView(arena, &g, cfg, v);
-            const d = try codemap.scene.diff.diffAgainstDisk(arena, io, cfg.output_dir, &proj.scene_ir);
+            const d = try codemap.scene_diff.diffAgainstDisk(arena, io, cfg.output_dir, &proj.scene_ir);
             if (d.hasDrift()) drifted = true;
             try diffs.append(arena, d);
         }
@@ -377,7 +377,7 @@ fn writeCheckJson(
     stats: codemap.telemetry.ResolutionStats,
     lsp_summary: codemap.lsp_client.LspRunSummary,
     report: codemap.guardrail.GuardrailReport,
-    diffs: []const codemap.scene.diff.SceneDiff,
+    diffs: []const codemap.scene_diff.SceneDiff,
 ) !void {
     const j = codemap.sys.json;
     try writer.writeAll("{");
@@ -490,14 +490,14 @@ fn runDiff(arena: std.mem.Allocator, io: Io, sub_args: []const []const u8, stdou
     }
     try g.freeze();
 
-    var diffs: std.ArrayList(codemap.scene.diff.SceneDiff) = .empty;
+    var diffs: std.ArrayList(codemap.scene_diff.SceneDiff) = .empty;
     var drifted = false;
     for (cfg.views) |v| {
         if (target_view) |tv| {
             if (!std.mem.eql(u8, v.name, tv)) continue;
         }
         const proj = try codemap.view.projectView(arena, &g, cfg, v);
-        const d = try codemap.scene.diff.diffAgainstDisk(arena, io, cfg.output_dir, &proj.scene_ir);
+        const d = try codemap.scene_diff.diffAgainstDisk(arena, io, cfg.output_dir, &proj.scene_ir);
         if (d.hasDrift()) drifted = true;
         try diffs.append(arena, d);
     }

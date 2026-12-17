@@ -2,7 +2,6 @@ const std = @import("std");
 const config = @import("../config/root.zig");
 const hash = @import("../sys/hash.zig");
 const json = @import("../sys/json.zig");
-pub const diff = @import("diff.zig");
 
 pub const schema_version = "0.1.0";
 

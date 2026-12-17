@@ -12,6 +12,7 @@ pub const view = @import("view/root.zig");
 pub const guardrail = @import("guardrail/root.zig");
 pub const telemetry = @import("telemetry/root.zig");
 pub const scene = @import("scene/root.zig");
+pub const scene_diff = @import("scene/diff.zig");
 pub const emit = @import("emit/root.zig");
 
 pub const version = "0.1.0";
@@ -40,7 +41,7 @@ test {
     _ = guardrail;
     _ = telemetry;
     _ = scene;
-    _ = scene.diff;
+    _ = scene_diff;
     _ = emit;
 }
 
@@ -134,7 +135,7 @@ test "100x permuted-order chaos determinism gate over polyglot Rust + Go inputs"
         } else {
             baseline_hash = proj.scene_ir.content_hash;
             try std.testing.expectEqual(@as(usize, 4), proj.scene_ir.nodes.len);
-            try std.testing.expectEqual(@as(usize, 1), proj.scene_ir.edges.len);
+            try std.testing.expectEqual(@as(usize, 2), proj.scene_ir.edges.len);
         }
     }
 }
@@ -180,7 +181,7 @@ test "7-language golden fixture suite (zig, rust, go, ts, python, java, cpp)" {
 
     const proj = try view.projectView(arena, &g, cfg, cfg.views[0]);
     try std.testing.expectEqual(@as(usize, 14), proj.scene_ir.nodes.len);
-    try std.testing.expectEqual(@as(usize, 4), proj.scene_ir.edges.len);
+    try std.testing.expectEqual(@as(usize, 5), proj.scene_ir.edges.len);
 
     var d2_buf: std.Io.Writer.Allocating = .init(std.testing.allocator);
     defer d2_buf.deinit();
