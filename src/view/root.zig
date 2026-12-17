@@ -124,6 +124,7 @@ pub fn projectView(
         if (view.mode != .sequence and @backingInt(view.lod) >= @backingInt(config.LodLevel.L2)) {
             var fields: std.ArrayList([]const u8) = .empty;
             var methods: std.ArrayList([]const u8) = .empty;
+            var variants: std.ArrayList([]const u8) = .empty;
             const end = node.member_start + node.member_len;
             for (graph.members.items[node.member_start..end]) |mem| {
                 if (!matchesVisibility(mem.visibility, view.visibility)) continue;
@@ -131,11 +132,13 @@ pub fn projectView(
                 switch (mem.kind) {
                     .field => try fields.append(view_arena, line),
                     .method => try methods.append(view_arena, line),
+                    .variant => try variants.append(view_arena, line),
                     else => {},
                 }
             }
             if (fields.items.len > 0) try comps.append(view_arena, .{ .kind = .fields, .items = try fields.toOwnedSlice(view_arena) });
             if (methods.items.len > 0) try comps.append(view_arena, .{ .kind = .methods, .items = try methods.toOwnedSlice(view_arena) });
+            if (variants.items.len > 0) try comps.append(view_arena, .{ .kind = .variants, .items = try variants.toOwnedSlice(view_arena) });
         }
 
         const st = graph.strings.get(node.stereotype);
