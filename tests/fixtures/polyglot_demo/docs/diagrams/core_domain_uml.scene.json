@@ -1,0 +1,26 @@
+{
+  "clusters": [
+    {"id": "cluster:src/api", "kind": "folder", "label": "src/api", "parent_id": null},
+    {"id": "cluster:src/core", "kind": "folder", "label": "src/core", "parent_id": null}
+  ],
+  "config_hash": "blake3:f1d3c2500556e11eabcab70cd7f3c04b424cb3d0c1d2748864c36ee71f95449e",
+  "content_hash": "blake3:133cfbd3117a5bca0a2936426254a7fe156501710b5f3e952965240a8fb1ec00",
+  "diagram_kind": "class",
+  "direction": "TB",
+  "edges": [
+    {"from": "ent:f2545be724909de9", "id": "edge:dfa3c9250fef0087", "kind": "implements", "label": "Runner", "multiplicity": "", "resolution": "syntactic_heuristic", "to": "ent:1be5cfdade07ddc0"}
+  ],
+  "mode": "clustered",
+  "nodes": [
+    {"cluster_id": "cluster:src/api", "compartments": [{"items": ["+ Serve()"], "kind": "methods"}], "id": "ent:1a019dd4a59fa54a", "source_ref": {"col": 6, "end_col": 2, "end_line": 5, "line": 3, "path": "src/api/server.go"}, "stereotypes": ["interface"], "title": "Handler"},
+    {"cluster_id": "cluster:src/core", "compartments": [{"items": ["+ fn run(&self)"], "kind": "methods"}], "id": "ent:1be5cfdade07ddc0", "source_ref": {"col": 1, "end_col": 2, "end_line": 3, "line": 1, "path": "src/core/engine.rs"}, "stereotypes": ["trait"], "title": "Runner"},
+    {"cluster_id": "cluster:src/api", "compartments": [{"items": ["+ Host string"], "kind": "fields"}, {"items": ["+ func (s *Server) Serve() {}"], "kind": "methods"}], "id": "ent:6b03c1a0c70045c1", "source_ref": {"col": 6, "end_col": 2, "end_line": 9, "line": 7, "path": "src/api/server.go"}, "stereotypes": ["struct"], "title": "Server"},
+    {"cluster_id": "cluster:src/core", "compartments": [{"items": ["+ pub name: String"], "kind": "fields"}, {"items": ["+ pub fn new() -> Engine"], "kind": "methods"}], "id": "ent:f2545be724909de9", "source_ref": {"col": 1, "end_col": 2, "end_line": 7, "line": 5, "path": "src/core/engine.rs"}, "stereotypes": ["struct"], "title": "Engine"}
+  ],
+  "schema_version": "0.1.0",
+  "sources": {
+    "src/api/server.go": "blake3:961f7a1a8be807a2f10e499f8f915e6de350a945c5f52ee4f645671268418b0c",
+    "src/core/engine.rs": "blake3:4a9c84201605501f60c075d8518947f52a9e3fcfd36daa19e586ce73a48bcfe1"
+  },
+  "view_name": "core_domain_uml"
+}

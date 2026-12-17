@@ -1,0 +1,17 @@
+@startuml
+class "Handler" as 1a019dd4a59fa54a {
+  + Serve()
+}
+class "Runner" as 1be5cfdade07ddc0 {
+  + fn run(&self)
+}
+class "Server" as 6b03c1a0c70045c1 {
+  + Host string
+  + func (s *Server) Serve() {}
+}
+class "Engine" as f2545be724909de9 {
+  + pub name: String
+  + pub fn new() -> Engine
+}
+f2545be724909de9 --> 1be5cfdade07ddc0 : Runner
+@enduml

@@ -1,0 +1,21 @@
+classDiagram
+  direction TB
+  class 1a019dd4a59fa54a["Handler"] {
+    <<interface>>
+    + Serve()
+  }
+  class 1be5cfdade07ddc0["Runner"] {
+    <<trait>>
+    + fn run(&self)
+  }
+  class 6b03c1a0c70045c1["Server"] {
+    <<struct>>
+    + Host string
+    + func (s *Server) Serve() {}
+  }
+  class f2545be724909de9["Engine"] {
+    <<struct>>
+    + pub name: String
+    + pub fn new() -> Engine
+  }
+  f2545be724909de9 ..|> 1be5cfdade07ddc0 : Runner

@@ -1,0 +1,28 @@
+# CodeMap D2 (core_domain_uml, blake3:133cfbd3117a5bca0a2936426254a7fe156501710b5f3e952965240a8fb1ec00)
+direction: down
+
+src/api: "src/api" {
+  1a019dd4a59fa54a: "Handler" {
+    shape: class
+    m0: "+ Serve()"
+  }
+  6b03c1a0c70045c1: "Server" {
+    shape: class
+    m0: "+ Host string"
+    m0: "+ func (s *Server) Serve() {}"
+  }
+}
+
+src/core: "src/core" {
+  1be5cfdade07ddc0: "Runner" {
+    shape: class
+    m0: "+ fn run(&self)"
+  }
+  f2545be724909de9: "Engine" {
+    shape: class
+    m0: "+ pub name: String"
+    m0: "+ pub fn new() -> Engine"
+  }
+}
+
+src/core.f2545be724909de9 -> src/core.1be5cfdade07ddc0: "Runner"

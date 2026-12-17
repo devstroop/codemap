@@ -1,0 +1,9 @@
+digraph "core_domain_uml" {
+  rankdir=TB;
+  node [shape=record];
+  1a019dd4a59fa54a [label="Handler"];
+  1be5cfdade07ddc0 [label="Runner"];
+  6b03c1a0c70045c1 [label="Server"];
+  f2545be724909de9 [label="Engine"];
+  f2545be724909de9 -> 1be5cfdade07ddc0 [label="Runner"];
+}

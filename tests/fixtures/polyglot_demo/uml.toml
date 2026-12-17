@@ -1,0 +1,20 @@
+[project]
+name = "polyglot-demo"
+root = "."
+respect_gitignore = true
+
+[extract]
+mode = "hybrid"
+lsp_timeout_ms = 5000
+
+[views.core_domain_uml]
+mode = "physical-clustered"
+lod = "L2"
+include = ["src/**"]
+visibility = "public"
+aggregate_multi_edges = true
+
+[output]
+dir = "docs/diagrams"
+emit_scene_ir = true
+adapters = ["d2", "mermaid", "plantuml", "dot"]
