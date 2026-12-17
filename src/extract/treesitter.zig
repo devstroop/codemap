@@ -3,7 +3,7 @@ const builtin = @import("builtin");
 const build_options = @import("build_options");
 const workspace = @import("../workspace/root.zig");
 const ir = @import("../ir/root.zig");
-const extract = @import("root.zig");
+const extract = @import("types.zig");
 
 pub const TSParser = opaque {};
 pub const TSLanguage = opaque {};
@@ -399,11 +399,44 @@ fn rustVisibility(node: Node) ir.Visibility {
     return .private;
 }
 
+fn emitFileDep(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
+    from_rel_path: []const u8,
+    target_hint: []const u8,
+    line: u32,
+    col: u32,
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
+    scratch: std.mem.Allocator,
+) !void {
+    if (target_hint.len == 0) return;
+    if (std.mem.eql(u8, target_hint, from_rel_path) or std.mem.eql(u8, target_hint, moduleStem(from_rel_path))) return;
+    const gop = try seen_files.getOrPut(scratch, target_hint);
+    if (gop.found_existing) return;
+    try unresolved.append(g.arena, .{
+        .req_id = req_id.*,
+        .file_node = file_node,
+        .line = line,
+        .col = col,
+        .from_node = file_node,
+        .kind = .depends_on,
+        .raw_target = try std.fmt.allocPrint(g.arena, "file::{s}", .{target_hint}),
+    });
+    req_id.* += 1;
+}
+
 fn collectRustImports(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
     scratch: std.mem.Allocator,
     file: workspace.FileEntry,
     root: Node,
     symbol_imports: *std.StringHashMapUnmanaged([]const u8),
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) !void {
     const n = root.namedChildCount();
     var i: u32 = 0;
@@ -412,16 +445,24 @@ fn collectRustImports(
         if (!std.mem.eql(u8, ch.kind(), "use_declaration")) continue;
         const raw = std.mem.trim(u8, ch.slice(file.bytes), " \t\r\n;");
         const after_use = if (std.mem.indexOf(u8, raw, "use ")) |u_idx| std.mem.trimStart(u8, raw[u_idx + 4 ..], " \t") else continue;
-        try parseRustUseExpr(scratch, file.rel_path, "", after_use, symbol_imports);
+        const sp = ch.startPoint();
+        try parseRustUseExpr(g, file_node, scratch, file.rel_path, "", after_use, sp.row + 1, sp.column + 1, symbol_imports, seen_files, unresolved, req_id);
     }
 }
 
 fn parseRustUseExpr(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
     scratch: std.mem.Allocator,
     from_rel_path: []const u8,
     prefix: []const u8,
     expr_raw: []const u8,
+    line: u32,
+    col: u32,
     symbol_imports: *std.StringHashMapUnmanaged([]const u8),
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) !void {
     const expr = std.mem.trim(u8, expr_raw, " \t\r\n");
     if (expr.len == 0) return;
@@ -436,7 +477,7 @@ fn parseRustUseExpr(
                 prefix;
             var it = std.mem.splitScalar(u8, expr[lb + 1 .. rb], ',');
             while (it.next()) |item| {
-                try parseRustUseExpr(scratch, from_rel_path, combined_prefix, item, symbol_imports);
+                try parseRustUseExpr(g, file_node, scratch, from_rel_path, combined_prefix, item, line, col, symbol_imports, seen_files, unresolved, req_id);
             }
             return;
         }
@@ -451,13 +492,15 @@ fn parseRustUseExpr(
     const last_sep = std.mem.lastIndexOf(u8, full, "::") orelse return;
     const mod_part = full[0..last_sep];
     const sym = firstIdent(full[last_sep + 2 ..]);
-    if (sym.len == 0 or !isUpperStart(sym)) return;
-    const alias = alias_override orelse sym;
 
     const path_hint = try resolveRustModuleHint(scratch, from_rel_path, mod_part);
     if (path_hint.len > 0) {
-        const target = try std.fmt.allocPrint(scratch, "{s}::{s}", .{ path_hint, sym });
-        try symbol_imports.put(scratch, alias, target);
+        try emitFileDep(g, file_node, from_rel_path, path_hint, line, col, seen_files, unresolved, req_id, scratch);
+        if (sym.len > 0 and isUpperStart(sym)) {
+            const alias = alias_override orelse sym;
+            const target = try std.fmt.allocPrint(scratch, "{s}::{s}", .{ path_hint, sym });
+            try symbol_imports.put(scratch, alias, target);
+        }
     }
 }
 
@@ -514,7 +557,8 @@ fn extractRustTree(
 ) !void {
     const stem = moduleStem(file.rel_path);
     var symbol_imports: std.StringHashMapUnmanaged([]const u8) = .{};
-    try collectRustImports(scratch, file, root, &symbol_imports);
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
+    try collectRustImports(g, file_node, scratch, file, root, &symbol_imports, &seen_files, unresolved, req_id);
 
     const n_children = root.namedChildCount();
     var i: u32 = 0;
@@ -626,15 +670,23 @@ fn extractRustTree(
 }
 
 fn collectGoImports(
+    g: *ir.SemanticGraph,
+    file_node: ir.NodeId,
+    from_rel_path: []const u8,
     scratch: std.mem.Allocator,
     src: []const u8,
     node: Node,
     pkg_imports: *std.StringHashMapUnmanaged([]const u8),
+    seen_files: *std.StringHashMapUnmanaged(void),
+    unresolved: *std.ArrayList(extract.UnresolvedRef),
+    req_id: *u32,
 ) !void {
     if (std.mem.eql(u8, node.kind(), "import_spec")) {
         const path_node = node.childByFieldName("path") orelse return;
         const pkg_path = std.mem.trim(u8, path_node.slice(src), "\"`");
         if (pkg_path.len == 0) return;
+        const sp = path_node.startPoint();
+        try emitFileDep(g, file_node, from_rel_path, pkg_path, sp.row + 1, sp.column + 1, seen_files, unresolved, req_id, scratch);
         const alias = if (node.childByFieldName("name")) |nn| blk: {
             const a = nn.slice(src);
             if (std.mem.eql(u8, a, "_") or std.mem.eql(u8, a, ".")) return;
@@ -649,7 +701,7 @@ fn collectGoImports(
     const n = node.namedChildCount();
     var i: u32 = 0;
     while (i < n) : (i += 1) {
-        try collectGoImports(scratch, src, node.namedChild(i), pkg_imports);
+        try collectGoImports(g, file_node, from_rel_path, scratch, src, node.namedChild(i), pkg_imports, seen_files, unresolved, req_id);
     }
 }
 
@@ -664,12 +716,13 @@ fn extractGoTree(
 ) !void {
     const stem = moduleStem(file.rel_path);
     var pkg_imports: std.StringHashMapUnmanaged([]const u8) = .{};
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
     const n_children = root.namedChildCount();
     var i: u32 = 0;
     while (i < n_children) : (i += 1) {
         const child = root.namedChild(i);
         if (std.mem.eql(u8, child.kind(), "import_declaration")) {
-            try collectGoImports(scratch, file.bytes, child, &pkg_imports);
+            try collectGoImports(g, file_node, file.rel_path, scratch, file.bytes, child, &pkg_imports, &seen_files, unresolved, req_id);
         }
     }
 
@@ -806,6 +859,7 @@ fn extractTsTree(
 ) !void {
     const stem = moduleStem(file.rel_path);
     var symbol_imports: std.StringHashMapUnmanaged([]const u8) = .{};
+    var seen_files: std.StringHashMapUnmanaged(void) = .{};
 
     // Pass 1: collect relative `import { ... } from "./..."` bindings for Tier 1.5
     const n_children = root.namedChildCount();
@@ -817,6 +871,8 @@ fn extractTsTree(
             const spec = std.mem.trim(u8, src_node.slice(file.bytes), "\"'");
             if (spec.len == 0 or !std.mem.startsWith(u8, spec, ".")) continue;
             const resolved_path = try resolveRelativeImportPath(scratch, file.rel_path, spec, ".ts");
+            const sp = child.startPoint();
+            try emitFileDep(g, file_node, file.rel_path, resolved_path, sp.row + 1, sp.column + 1, &seen_files, unresolved, req_id, scratch);
             try collectTsNamedImports(scratch, file.bytes, child, resolved_path, &symbol_imports);
         }
     }

@@ -5,17 +5,10 @@ const cache = @import("../workspace/cache.zig");
 const ir = @import("../ir/root.zig");
 const config = @import("../config/root.zig");
 const treesitter = @import("treesitter.zig");
+const types = @import("types.zig");
 pub const l1_cache = @import("l1_cache.zig");
 
-pub const UnresolvedRef = struct {
-    req_id: u32,
-    file_node: ir.NodeId,
-    line: u32,
-    col: u32,
-    from_node: ir.NodeId,
-    kind: ir.EdgeKind,
-    raw_target: []const u8,
-};
+pub const UnresolvedRef = types.UnresolvedRef;
 
 pub const ExtractResult = struct {
     unresolved: []UnresolvedRef,
@@ -69,6 +62,7 @@ pub fn extractWorkspace(
     }
 
     const remaining = try resolveLocalTargets(ir_graph, unresolved.items, ir_graph.arena);
+    try inferGoImplicitInterfaces(ir_graph, cfg, gpa);
     return .{ .unresolved = remaining };
 }
 
@@ -284,6 +278,7 @@ pub fn extractWorkspaceCached(
     }
 
     const remaining = try resolveLocalTargets(ir_graph, all_unresolved.items, ir_graph.arena);
+    try inferGoImplicitInterfaces(ir_graph, cfg, gpa);
     return .{ .unresolved = remaining };
 }
 
@@ -450,23 +445,33 @@ fn extractGoFile(
             }
         } else if (current_owner) |owner| {
             if (brace_depth > owner_depth and !std.mem.startsWith(u8, line, "}")) {
-                var tok = std.mem.tokenizeAny(u8, line, " \t");
-                if (tok.next()) |f_name| {
-                    if (tok.next()) |f_type| {
-                        const clean_type = extractIdent(std.mem.trimStart(u8, f_type, "*[]"));
-                        const vis: ir.Visibility = if (isUpperStart(f_name)) .public else .package;
-                        try g.addMember(owner, .field, vis, f_name, line);
-                        if (clean_type.len > 0 and isUpperStart(clean_type)) {
-                            try unresolved.append(g.arena, .{
-                                .req_id = req_id.*,
-                                .file_node = file_node,
-                                .line = line_no,
-                                .col = 1,
-                                .from_node = owner,
-                                .kind = .associates,
-                                .raw_target = try g.arena.dupe(u8, clean_type),
-                            });
-                            req_id.* += 1;
+                if (g.nodes.items[owner].kind == .interface) {
+                    if (std.mem.indexOfScalar(u8, line, '(')) |lp| {
+                        const m_name = extractIdent(line[0..lp]);
+                        if (m_name.len > 0) {
+                            const vis: ir.Visibility = if (isUpperStart(m_name)) .public else .package;
+                            try g.addMember(owner, .method, vis, m_name, line);
+                        }
+                    }
+                } else {
+                    var tok = std.mem.tokenizeAny(u8, line, " \t");
+                    if (tok.next()) |f_name| {
+                        if (tok.next()) |f_type| {
+                            const clean_type = extractIdent(std.mem.trimStart(u8, f_type, "*[]"));
+                            const vis: ir.Visibility = if (isUpperStart(f_name)) .public else .package;
+                            try g.addMember(owner, .field, vis, f_name, line);
+                            if (clean_type.len > 0 and isUpperStart(clean_type)) {
+                                try unresolved.append(g.arena, .{
+                                    .req_id = req_id.*,
+                                    .file_node = file_node,
+                                    .line = line_no,
+                                    .col = 1,
+                                    .from_node = owner,
+                                    .kind = .associates,
+                                    .raw_target = try g.arena.dupe(u8, clean_type),
+                                });
+                                req_id.* += 1;
+                            }
                         }
                     }
                 }
@@ -507,6 +512,18 @@ fn extractTsFile(
                 const spec = extractQuotedPath(line[from_idx + 6 ..]);
                 if (spec.len > 0 and std.mem.startsWith(u8, spec, ".")) {
                     const resolved_path = try resolveRelativeImportPath(scratch, file.rel_path, spec, ".ts");
+                    if (resolved_path.len > 0 and !std.mem.eql(u8, resolved_path, file.rel_path)) {
+                        try unresolved.append(g.arena, .{
+                            .req_id = req_id.*,
+                            .file_node = file_node,
+                            .line = line_no,
+                            .col = 1,
+                            .from_node = file_node,
+                            .kind = .depends_on,
+                            .raw_target = try std.fmt.allocPrint(g.arena, "file::{s}", .{resolved_path}),
+                        });
+                        req_id.* += 1;
+                    }
                     if (std.mem.indexOfScalar(u8, line[0..from_idx], '{')) |lb| {
                         if (std.mem.indexOfScalarPos(u8, line[0..from_idx], lb + 1, '}')) |rb| {
                             var it = std.mem.splitScalar(u8, line[lb + 1 .. rb], ',');
@@ -676,6 +693,19 @@ fn extractZigFile(
             if (alias.len > 0 and spec.len > 0 and std.mem.endsWith(u8, spec, ".zig")) {
                 const resolved = try resolveRelativeImportPath(scratch, file.rel_path, spec, "");
                 try imports.put(scratch, alias, resolved);
+                if (resolved.len > 0 and !std.mem.eql(u8, resolved, file.rel_path)) {
+                    const imp_loc = ast.tokenLocation(0, ast.firstToken(decl));
+                    try unresolved.append(g.arena, .{
+                        .req_id = req_id.*,
+                        .file_node = file_node,
+                        .line = @intCast(imp_loc.line + 1),
+                        .col = @intCast(imp_loc.column + 1),
+                        .from_node = file_node,
+                        .kind = .depends_on,
+                        .raw_target = try std.fmt.allocPrint(g.arena, "file::{s}", .{resolved}),
+                    });
+                    req_id.* += 1;
+                }
             }
         }
     }
@@ -711,16 +741,27 @@ fn extractZigFile(
 
         for (cdecl.ast.members) |member| {
             if (ast.fullContainerField(member)) |cf| {
-                if (cf.ast.tuple_like) continue;
+                if (cf.ast.tuple_like) {
+                    // In std.zig.Ast, enum variants (e.g. `ok = 0,` or `d2,`) are parsed as
+                    // tuple-like container fields whose `main_token` is the variant name.
+                    if (node_kind == .enum_sum) {
+                        const v_name = ast.tokenSlice(cf.ast.main_token);
+                        if (v_name.len > 0) {
+                            try g.addMember(owner, .variant, .public, v_name, v_name);
+                        }
+                    }
+                    continue;
+                }
                 const f_name = ast.tokenSlice(cf.ast.main_token);
                 if (f_name.len == 0) continue;
 
                 if (cf.ast.type_expr.unwrap()) |type_node| {
                     const type_src = std.mem.trim(u8, ast.getNodeSource(type_node), " \t\r\n");
                     const sig = try std.fmt.allocPrint(g.arena, "{s}: {s}", .{ f_name, type_src });
-                    try g.addMember(owner, .field, .public, f_name, sig);
+                    const mem_kind: ir.MemberKind = if (node_kind == .enum_sum) .variant else .field;
+                    try g.addMember(owner, mem_kind, .public, f_name, sig);
 
-                    const raw_type_tail = std.mem.trimStart(u8, type_src, " \t?*[]const ");
+                    const raw_type_tail = stripZigTypePrefixes(type_src);
                     const ref_info = extractZigTypeTarget(raw_type_tail, &imports, g.arena) catch null;
                     if (ref_info) |target_str| {
                         const f_loc = ast.tokenLocation(0, cf.ast.main_token);
@@ -735,8 +776,6 @@ fn extractZigFile(
                         });
                         req_id.* += 1;
                     }
-                } else if (node_kind == .enum_sum) {
-                    try g.addMember(owner, .variant, .public, f_name, f_name);
                 }
             } else if (ast.nodeTag(member) == .fn_decl) {
                 const proto_node = ast.nodeData(member).node_and_node[0];
@@ -747,14 +786,7 @@ fn extractZigFile(
                     if (m_name.len == 0) continue;
                     const m_vis: ir.Visibility = if (ast.tokenTag(fp.firstToken()) == .keyword_pub) .public else .private;
                     const proto_raw = std.mem.trim(u8, ast.getNodeSource(proto_node), " \t\r\n");
-                    const first_line = if (std.mem.indexOfScalar(u8, proto_raw, '\n')) |nl|
-                        std.mem.trimEnd(u8, proto_raw[0..nl], " \t\r")
-                    else
-                        proto_raw;
-                    const clean_sig = if (std.mem.startsWith(u8, first_line, "pub "))
-                        first_line["pub ".len..]
-                    else
-                        first_line;
+                    const clean_sig = try normalizeZigSignature(g.arena, proto_raw);
                     try g.addMember(owner, .method, m_vis, m_name, clean_sig);
                 }
             }
@@ -930,18 +962,78 @@ fn extractIdentBefore(s: []const u8) []const u8 {
     return trimmed[start..];
 }
 
+const FileHintHit = struct {
+    id: ir.NodeId,
+    rel_path: []const u8,
+};
+
+fn resolveFileHint(
+    file_path_map: *const std.StringHashMapUnmanaged(ir.NodeId),
+    target_path: []const u8,
+    arena: std.mem.Allocator,
+) !?FileHintHit {
+    if (file_path_map.get(target_path)) |id| {
+        return .{ .id = id, .rel_path = target_path };
+    }
+
+    const suffixes = [_][]const u8{
+        ".rs",
+        "/mod.rs",
+        ".ts",
+        "/index.ts",
+        ".tsx",
+        "/index.tsx",
+    };
+    for (suffixes) |suf| {
+        const cand = try std.fmt.allocPrint(arena, "{s}{s}", .{ target_path, suf });
+        if (file_path_map.get(cand)) |id| {
+            return .{ .id = id, .rel_path = cand };
+        }
+    }
+
+    // Handle Go package directory hints (including module-prefixed paths like "myproj/internal/store").
+    // Pick the lexicographically smallest matching .go file for deterministic output.
+    var best: ?FileHintHit = null;
+    var it = file_path_map.iterator();
+    while (it.next()) |entry| {
+        const rel = entry.key_ptr.*;
+        if (!std.mem.endsWith(u8, rel, ".go")) continue;
+        const dir = std.fs.path.dirname(rel) orelse continue;
+        if (std.mem.eql(u8, dir, ".")) continue;
+        if (std.mem.eql(u8, dir, target_path) or endsWithPathSuffix(target_path, dir)) {
+            if (best == null or std.mem.order(u8, rel, best.?.rel_path) == .lt) {
+                best = .{ .id = entry.value_ptr.*, .rel_path = rel };
+            }
+        }
+    }
+    return best;
+}
+
+fn hasDependsOnEdge(g: *const ir.SemanticGraph, from: ir.NodeId, to: ir.NodeId) bool {
+    for (g.edges.items) |e| {
+        if (e.from == from and e.to == to and e.kind == .depends_on) return true;
+    }
+    return false;
+}
+
 fn resolveLocalTargets(
     g: *ir.SemanticGraph,
     refs: []const UnresolvedRef,
     arena: std.mem.Allocator,
 ) ![]UnresolvedRef {
     var fqn_map: std.StringHashMapUnmanaged(ir.NodeId) = .{};
+    var file_path_map: std.StringHashMapUnmanaged(ir.NodeId) = .{};
     var file_sym_map: std.StringHashMapUnmanaged(ir.NodeId) = .{};
     var name_map: std.StringHashMapUnmanaged(std.ArrayList(ir.NodeId)) = .{};
 
     for (g.nodes.items, 0..) |node, idx| {
-        if (!node.kind.isDeclaration()) continue;
         const nid: ir.NodeId = @intCast(idx);
+        if (node.kind == .file) {
+            const rel = g.relPathOf(nid);
+            if (rel.len > 0 and !file_path_map.contains(rel)) try file_path_map.put(arena, rel, nid);
+            continue;
+        }
+        if (!node.kind.isDeclaration()) continue;
         const fqn = g.strings.get(node.fqn);
         if (!fqn_map.contains(fqn)) try fqn_map.put(arena, fqn, nid);
 
@@ -959,6 +1051,25 @@ fn resolveLocalTargets(
 
     var still_unresolved: std.ArrayList(UnresolvedRef) = .empty;
     for (refs) |ref| {
+        if (std.mem.startsWith(u8, ref.raw_target, "file::")) {
+            const target_path = ref.raw_target["file::".len..];
+            if (try resolveFileHint(&file_path_map, target_path, arena)) |hit| {
+                if (hit.id != ref.from_node and !hasDependsOnEdge(g, ref.from_node, hit.id)) {
+                    try g.addEdge(
+                        ref.from_node,
+                        hit.id,
+                        ref.kind,
+                        moduleStem(hit.rel_path),
+                        .import_resolved,
+                        .{ .file_node = ref.file_node, .line = ref.line, .col = ref.col },
+                    );
+                }
+            } else {
+                try still_unresolved.append(arena, ref);
+            }
+            continue;
+        }
+
         var matched: ?ir.NodeId = null;
         var resolution: ir.ResolutionKind = .syntactic_heuristic;
         var edge_label = ref.raw_target;
@@ -1016,6 +1127,95 @@ fn resolveLocalTargets(
         }
     }
     return still_unresolved.toOwnedSlice(arena);
+}
+
+/// Infers Go implicit interface satisfaction (`Struct ..|> Interface`) when
+/// `cfg.go_infer_implicit_interfaces` is enabled. A Go struct satisfies a non-empty
+/// Go interface when every method name declared on the interface is implemented
+/// as a method on the struct. Empty interfaces (`interface{}`) are skipped.
+fn inferGoImplicitInterfaces(g: *ir.SemanticGraph, cfg: config.Config, gpa: std.mem.Allocator) !void {
+    if (!cfg.go_infer_implicit_interfaces) return;
+
+    var scratch_state: std.heap.ArenaAllocator = .init(gpa);
+    defer scratch_state.deinit();
+    const scratch = scratch_state.allocator();
+
+    const MethodSet = std.StringHashMapUnmanaged(void);
+    const GoTypeMethods = struct {
+        nid: ir.NodeId,
+        methods: MethodSet,
+    };
+
+    var go_interfaces: std.ArrayList(GoTypeMethods) = .empty;
+    var go_structs: std.ArrayList(GoTypeMethods) = .empty;
+    var node_slot = try scratch.alloc(usize, g.nodes.items.len);
+    @memset(node_slot, std.math.maxInt(usize));
+    var is_iface_slot = try scratch.alloc(bool, g.nodes.items.len);
+    @memset(is_iface_slot, false);
+
+    for (g.nodes.items, 0..) |node, idx| {
+        if (node.kind != .interface and node.kind != .@"struct") continue;
+        const nid: ir.NodeId = @intCast(idx);
+        if (!std.mem.endsWith(u8, g.relPathOf(nid), ".go")) continue;
+        if (node.kind == .interface) {
+            node_slot[idx] = go_interfaces.items.len;
+            is_iface_slot[idx] = true;
+            try go_interfaces.append(scratch, .{ .nid = nid, .methods = .{} });
+        } else {
+            node_slot[idx] = go_structs.items.len;
+            try go_structs.append(scratch, .{ .nid = nid, .methods = .{} });
+        }
+    }
+    if (go_interfaces.items.len == 0 or go_structs.items.len == 0) return;
+
+    for (g.members.items) |mem| {
+        if (mem.kind != .method) continue;
+        const slot = node_slot[mem.owner];
+        if (slot == std.math.maxInt(usize)) continue;
+        const m_name = g.strings.get(mem.name);
+        if (m_name.len == 0) continue;
+        if (is_iface_slot[mem.owner]) {
+            try go_interfaces.items[slot].methods.put(scratch, m_name, {});
+        } else {
+            try go_structs.items[slot].methods.put(scratch, m_name, {});
+        }
+    }
+
+    for (go_structs.items) |st| {
+        if (st.methods.count() == 0) continue;
+        for (go_interfaces.items) |iface| {
+            if (iface.methods.count() == 0) continue;
+            if (st.methods.count() < iface.methods.count()) continue;
+
+            var satisfies = true;
+            var it = iface.methods.keyIterator();
+            while (it.next()) |req_method| {
+                if (!st.methods.contains(req_method.*)) {
+                    satisfies = false;
+                    break;
+                }
+            }
+            if (!satisfies) continue;
+
+            var exists = false;
+            for (g.edges.items) |e| {
+                if (e.from == st.nid and e.to == iface.nid and e.kind == .implements) {
+                    exists = true;
+                    break;
+                }
+            }
+            if (!exists) {
+                try g.addEdge(
+                    st.nid,
+                    iface.nid,
+                    .implements,
+                    g.strings.get(g.nodes.items[iface.nid].name),
+                    .syntactic_heuristic,
+                    g.nodes.items[st.nid].primary_span,
+                );
+            }
+        }
+    }
 }
 
 fn matchImportHints(g: *const ir.SemanticGraph, candidates: []const ir.NodeId, hints_raw: []const u8) ?ir.NodeId {
@@ -1102,15 +1302,74 @@ fn resolveRelativeImportPath(
     return out.toOwnedSlice(alloc);
 }
 
+/// Strips leading Zig type modifiers (`?`, `*`, `[*]`, `[]`, `const `, `volatile `, `allowzero `)
+/// without accidentally trimming letters (`c`, `o`, `n`, `s`, `t`) from identifier prefixes like `config` or `scene`.
+fn stripZigTypePrefixes(raw: []const u8) []const u8 {
+    var s = raw;
+    while (s.len > 0) {
+        const trimmed = std.mem.trimStart(u8, s, " \t\r\n");
+        if (trimmed.len != s.len) {
+            s = trimmed;
+            continue;
+        }
+        if (std.mem.startsWith(u8, s, "[*]")) {
+            s = s[3..];
+        } else if (std.mem.startsWith(u8, s, "[]")) {
+            s = s[2..];
+        } else if (s[0] == '?' or s[0] == '*') {
+            s = s[1..];
+        } else if (std.mem.startsWith(u8, s, "const ") or std.mem.startsWith(u8, s, "const\t")) {
+            s = s[6..];
+        } else if (std.mem.startsWith(u8, s, "volatile ") or std.mem.startsWith(u8, s, "volatile\t")) {
+            s = s[9..];
+        } else if (std.mem.startsWith(u8, s, "allowzero ") or std.mem.startsWith(u8, s, "allowzero\t")) {
+            s = s[10..];
+        } else {
+            break;
+        }
+    }
+    return s;
+}
+
+/// Normalizes a (possibly multi-line) Zig function prototype into a single-line signature:
+/// strips leading `pub `, collapses whitespace runs, removes spaces after `(`, and drops
+/// trailing commas before `)`.
+fn normalizeZigSignature(alloc: std.mem.Allocator, proto_raw: []const u8) ![]const u8 {
+    const stripped = if (std.mem.startsWith(u8, proto_raw, "pub "))
+        proto_raw["pub ".len..]
+    else
+        proto_raw;
+    var out: std.ArrayList(u8) = .empty;
+    var prev_space = false;
+    for (stripped) |c| {
+        const is_ws = c == ' ' or c == '\t' or c == '\r' or c == '\n';
+        if (is_ws) {
+            if (!prev_space and out.items.len > 0 and out.items[out.items.len - 1] != '(') {
+                try out.append(alloc, ' ');
+                prev_space = true;
+            }
+            continue;
+        }
+        if (c == ')') {
+            while (out.items.len > 0 and (out.items[out.items.len - 1] == ' ' or out.items[out.items.len - 1] == ',')) {
+                out.items.len -= 1;
+            }
+        }
+        try out.append(alloc, c);
+        prev_space = false;
+    }
+    return out.toOwnedSlice(alloc);
+}
+
 fn extractZigTypeTarget(
     raw_type: []const u8,
     imports: *const std.StringHashMapUnmanaged([]const u8),
     arena: std.mem.Allocator,
 ) !?[]const u8 {
-    var s = raw_type;
+    var s = stripZigTypePrefixes(raw_type);
     if (std.mem.indexOfScalar(u8, s, '(')) |lp| {
         if (std.mem.indexOfScalarPos(u8, s, lp + 1, ')')) |rp| {
-            s = std.mem.trim(u8, s[lp + 1 .. rp], " \t?*[]const ");
+            s = stripZigTypePrefixes(std.mem.trimEnd(u8, s[lp + 1 .. rp], " \t\r\n"));
         }
     }
     const first = extractIdent(s);
@@ -1223,22 +1482,36 @@ test "Tier 1.5 resolves Zig @import cross-file struct composition as import_reso
 
     try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
     try std.testing.expectEqual(@as(usize, 2), g.declarationCount());
-    try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
-    try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
-    try std.testing.expectEqualStrings("Graph", g.strings.get(g.edges.items[0].label));
+    try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+    var saw_composes = false;
+    var saw_file_dep = false;
+    for (g.edges.items) |e| {
+        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+        if (e.kind == .composes and std.mem.eql(u8, g.strings.get(e.label), "Graph")) saw_composes = true;
+        if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "src/ir/root")) saw_file_dep = true;
+    }
+    try std.testing.expect(saw_composes);
+    try std.testing.expect(saw_file_dep);
 }
 
-test "Zig std.zig.Ast extractor ignores multiline fn parameters and extracts exact fields/methods" {
+test "Zig std.zig.Ast extractor extracts enum variants, full multiline signatures, and config/scene imports" {
     var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena_state.deinit();
     const arena = arena_state.allocator();
 
-    const zig_src =
-        \\pub const Graph = struct {
-        \\    count: u32,
+    const cfg_src =
+        \\pub const Direction = enum(u8) {
+        \\    TB = 0,
+        \\    LR = 1,
+        \\};
+    ;
+    const scene_src =
+        \\const config = @import("../config/root.zig");
+        \\pub const SceneIR = struct {
+        \\    direction: config.Direction,
         \\
         \\    pub fn addNode(
-        \\        self: *Graph,
+        \\        self: *SceneIR,
         \\        name: []const u8,
         \\    ) void {
         \\        _ = self;
@@ -1246,29 +1519,46 @@ test "Zig std.zig.Ast extractor ignores multiline fn parameters and extracts exa
         \\    }
         \\};
     ;
-    const files = [_]workspace.FileEntry{.{
-        .file_id = 0,
-        .rel_path = "src/graph.zig",
-        .language = .zig,
-        .content_hash = @splat(1),
-        .l1_cache_key = @splat(1),
-        .bytes = zig_src,
-    }};
+    const files = [_]workspace.FileEntry{
+        .{ .file_id = 0, .rel_path = "src/config/root.zig", .language = .zig, .content_hash = @splat(1), .l1_cache_key = @splat(1), .bytes = cfg_src },
+        .{ .file_id = 1, .rel_path = "src/scene/root.zig", .language = .zig, .content_hash = @splat(2), .l1_cache_key = @splat(2), .bytes = scene_src },
+    };
 
     var g = ir.SemanticGraph.init(arena);
-    _ = try extractWorkspace(&g, &files, .{ .project_name = "codemap" }, std.testing.allocator);
+    const res = try extractWorkspace(&g, &files, .{ .project_name = "codemap" }, std.testing.allocator);
     try g.freeze();
 
-    try std.testing.expectEqual(@as(usize, 1), g.declarationCount());
-    try std.testing.expectEqual(@as(usize, 2), g.members.items.len);
+    try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
+    try std.testing.expectEqual(@as(usize, 2), g.declarationCount());
+    try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+    var saw_dir = false;
+    var saw_dep = false;
+    for (g.edges.items) |e| {
+        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+        if (e.kind == .composes and std.mem.eql(u8, g.strings.get(e.label), "Direction")) saw_dir = true;
+        if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "src/config/root")) saw_dep = true;
+    }
+    try std.testing.expect(saw_dir);
+    try std.testing.expect(saw_dep);
+
     var fields: usize = 0;
     var methods: usize = 0;
+    var variants: usize = 0;
+    var sig_ok = false;
     for (g.members.items) |m| {
         if (m.kind == .field) fields += 1;
-        if (m.kind == .method) methods += 1;
+        if (m.kind == .variant) variants += 1;
+        if (m.kind == .method) {
+            methods += 1;
+            if (std.mem.eql(u8, g.strings.get(m.signature), "fn addNode(self: *SceneIR, name: []const u8) void")) {
+                sig_ok = true;
+            }
+        }
     }
     try std.testing.expectEqual(@as(usize, 1), fields);
     try std.testing.expectEqual(@as(usize, 1), methods);
+    try std.testing.expectEqual(@as(usize, 2), variants);
+    try std.testing.expect(sig_ok);
 }
 
 test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Python, Java, and C++" {
@@ -1288,8 +1578,16 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
         try g.freeze();
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
-        try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
-        try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+        try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+        var saw_composes = false;
+        var saw_dep = false;
+        for (g.edges.items) |e| {
+            try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+            if (e.kind == .composes) saw_composes = true;
+            if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "src/model")) saw_dep = true;
+        }
+        try std.testing.expect(saw_composes);
+        try std.testing.expect(saw_dep);
     }
 
     // Go: import "myproj/internal/store" -> store.Repo
@@ -1302,8 +1600,32 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
         try g.freeze();
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
+        try std.testing.expectEqual(@as(usize, 2), g.edges.items.len);
+        var saw_assoc = false;
+        var saw_dep = false;
+        for (g.edges.items) |e| {
+            try std.testing.expectEqual(ir.ResolutionKind.import_resolved, e.resolution);
+            if (e.kind == .associates) saw_assoc = true;
+            if (e.kind == .depends_on and std.mem.eql(u8, g.strings.get(e.label), "internal/store/repo")) saw_dep = true;
+        }
+        try std.testing.expect(saw_assoc);
+        try std.testing.expect(saw_dep);
+    }
+
+    // TypeScript: function-only relative import emits file-level depends_on
+    {
+        const files = [_]workspace.FileEntry{
+            .{ .file_id = 0, .rel_path = "src/tax.ts", .language = .typescript, .content_hash = @splat(11), .l1_cache_key = @splat(11), .bytes = "export function calcTax(n: number): number { return n * 0.1; }" },
+            .{ .file_id = 1, .rel_path = "src/checkout.ts", .language = .typescript, .content_hash = @splat(12), .l1_cache_key = @splat(12), .bytes = "import { calcTax } from './tax';\nexport function total(n: number): number { return n + calcTax(n); }" },
+        };
+        var g = ir.SemanticGraph.init(arena);
+        const res = try extractWorkspace(&g, &files, .{ .project_name = "demo" }, std.testing.allocator);
+        try g.freeze();
+        try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
         try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
+        try std.testing.expectEqual(ir.EdgeKind.depends_on, g.edges.items[0].kind);
         try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+        try std.testing.expectEqualStrings("src/tax", g.strings.get(g.edges.items[0].label));
     }
 
     // Python: from .base import BaseHandler
@@ -1346,5 +1668,54 @@ test "Tier 1.5 resolves cross-file imports as import_resolved for Rust, Go, Pyth
         try std.testing.expectEqual(@as(usize, 0), res.unresolved.len);
         try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
         try std.testing.expectEqual(ir.ResolutionKind.import_resolved, g.edges.items[0].resolution);
+    }
+}
+
+test "Go implicit interface inference emits implements edges and skips empty/partial matches" {
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+
+    const go_src =
+        \\package inv
+        \\type Empty interface {}
+        \\type Repo interface {
+        \\    Reserve(sku string) error
+        \\    Release(sku string) error
+        \\}
+        \\type MemoryRepo struct {
+        \\    Count int
+        \\}
+        \\func (r *MemoryRepo) Reserve(sku string) error { return nil }
+        \\func (r *MemoryRepo) Release(sku string) error { return nil }
+        \\type PartialRepo struct{}
+        \\func (p *PartialRepo) Reserve(sku string) error { return nil }
+    ;
+    const files = [_]workspace.FileEntry{.{
+        .file_id = 0,
+        .rel_path = "internal/inv/repo.go",
+        .language = .go,
+        .content_hash = @splat(1),
+        .l1_cache_key = @splat(1),
+        .bytes = go_src,
+    }};
+
+    // Enabled (default): MemoryRepo implements Repo; PartialRepo and Empty do not emit edges
+    {
+        var g = ir.SemanticGraph.init(arena);
+        _ = try extractWorkspace(&g, &files, .{ .project_name = "demo", .go_infer_implicit_interfaces = true }, std.testing.allocator);
+        try g.freeze();
+        try std.testing.expectEqual(@as(usize, 1), g.edges.items.len);
+        try std.testing.expectEqual(ir.EdgeKind.implements, g.edges.items[0].kind);
+        try std.testing.expectEqualStrings("MemoryRepo", g.strings.get(g.nodes.items[g.edges.items[0].from].name));
+        try std.testing.expectEqualStrings("Repo", g.strings.get(g.nodes.items[g.edges.items[0].to].name));
+    }
+
+    // Disabled via config: zero implements edges
+    {
+        var g = ir.SemanticGraph.init(arena);
+        _ = try extractWorkspace(&g, &files, .{ .project_name = "demo", .go_infer_implicit_interfaces = false }, std.testing.allocator);
+        try g.freeze();
+        try std.testing.expectEqual(@as(usize, 0), g.edges.items.len);
     }
 }
