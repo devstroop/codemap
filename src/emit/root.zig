@@ -43,12 +43,17 @@ pub fn emitD2(s: *const scene.SceneIR, writer: *std.Io.Writer) !void {
     for (s.edges) |e| {
         const from_path = fullD2NodePath(s, e.from, nodes_sorted);
         const to_path = fullD2NodePath(s, e.to, nodes_sorted);
+        const is_implements = std.mem.eql(u8, e.kind, "implements");
+        const is_inherits = std.mem.eql(u8, e.kind, "inherits");
+        const is_composes = std.mem.eql(u8, e.kind, "composes");
+        const is_aggregates = std.mem.eql(u8, e.kind, "aggregates");
+
         if (from_path.cluster) |fc| {
             try writeSafeId(fc, writer);
             try writer.writeByte('.');
         }
         try writeSafeId(e.from, writer);
-        try writer.writeAll(" -> ");
+        try writer.writeAll(if (is_composes or is_aggregates) " <-> " else " -> ");
         if (to_path.cluster) |tc| {
             try writeSafeId(tc, writer);
             try writer.writeByte('.');
@@ -56,6 +61,15 @@ pub fn emitD2(s: *const scene.SceneIR, writer: *std.Io.Writer) !void {
         try writeSafeId(e.to, writer);
         try writer.writeAll(": ");
         try writeQuoted(if (e.label.len > 0) e.label else e.kind, writer);
+        if (is_implements) {
+            try writer.writeAll(" { style.stroke-dash: 4; target-arrowhead.shape: triangle; target-arrowhead.style.filled: false }");
+        } else if (is_inherits) {
+            try writer.writeAll(" { target-arrowhead.shape: triangle; target-arrowhead.style.filled: false }");
+        } else if (is_composes) {
+            try writer.writeAll(" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }");
+        } else if (is_aggregates) {
+            try writer.writeAll(" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: false }");
+        }
         try writer.writeByte('\n');
     }
 }
@@ -67,16 +81,88 @@ fn writeD2Node(n: scene.Node, indent: []const u8, writer: *std.Io.Writer) !void 
     try writeQuoted(n.title, writer);
     try writer.writeAll(" {\n");
     try writer.print("{s}  shape: class\n", .{indent});
-    var member_idx: usize = 0;
+    for (n.stereotypes) |st| {
+        try writer.print("{s}  \"<<", .{indent});
+        try writeQuotedInner(st, writer);
+        try writer.writeAll(">>\": \"\"\n");
+    }
     for (n.compartments) |comp| {
         for (comp.items) |item| {
-            try writer.print("{s}  m{d}: ", .{ indent, member_idx });
-            try writeQuoted(item, writer);
+            const parts = splitD2ClassMember(comp.kind, item);
+            try writer.print("{s}  ", .{indent});
+            try writeQuoted(parts.key, writer);
+            try writer.writeAll(": ");
+            try writeQuoted(parts.val, writer);
             try writer.writeByte('\n');
-            member_idx += 1;
         }
     }
     try writer.print("{s}}}\n", .{indent});
+}
+
+const D2MemberParts = struct {
+    key: []const u8,
+    val: []const u8,
+};
+
+/// Splits a UML member string into D2 `shape: class` `"key": "value"` form.
+/// Methods keep their parameter list in `key` (ending with `)`) so D2 places
+/// them in the methods compartment, and move the return type into `val`.
+/// Fields/variants split on the first `:` outside parentheses.
+fn splitD2ClassMember(kind: scene.CompartmentKind, item: []const u8) D2MemberParts {
+    if (kind == .methods) {
+        // Go methods with receivers have two `(...)` groups: `func (r *Recv) Name(args) Ret`
+        const has_go_recv = std.mem.indexOf(u8, item, "func (") != null;
+        var paren_depth: usize = 0;
+        var closed_groups: usize = 0;
+        const target_group: usize = if (has_go_recv) 2 else 1;
+        var split_idx: ?usize = null;
+
+        for (item, 0..) |c, i| {
+            if (c == '(') {
+                paren_depth += 1;
+            } else if (c == ')') {
+                if (paren_depth > 0) {
+                    paren_depth -= 1;
+                    if (paren_depth == 0) {
+                        closed_groups += 1;
+                        if (closed_groups == target_group) {
+                            split_idx = i + 1;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (split_idx) |idx| {
+            const key = std.mem.trimEnd(u8, item[0..idx], " \t");
+            var val = std.mem.trim(u8, item[idx..], " \t\r\n");
+            if (std.mem.startsWith(u8, val, "->") or std.mem.startsWith(u8, val, "=>")) {
+                val = std.mem.trimStart(u8, val[2..], " \t");
+            } else if (std.mem.startsWith(u8, val, ":")) {
+                val = std.mem.trimStart(u8, val[1..], " \t");
+            }
+            val = std.mem.trimEnd(u8, val, ":;");
+            return .{ .key = key, .val = val };
+        }
+        return .{ .key = item, .val = "" };
+    }
+
+    // Fields / variants / exports: split on first `:` outside parentheses
+    var paren_depth: usize = 0;
+    for (item, 0..) |c, i| {
+        if (c == '(') {
+            paren_depth += 1;
+        } else if (c == ')') {
+            if (paren_depth > 0) paren_depth -= 1;
+        } else if (c == ':' and paren_depth == 0) {
+            return .{
+                .key = std.mem.trimEnd(u8, item[0..i], " \t"),
+                .val = std.mem.trimStart(u8, item[i + 1 ..], " \t"),
+            };
+        }
+    }
+    return .{ .key = item, .val = "" };
 }
 
 fn isNodesSortedById(nodes: []const scene.Node) bool {
@@ -258,6 +344,11 @@ fn writeSafeId(id: []const u8, writer: *std.Io.Writer) !void {
 
 fn writeQuoted(text: []const u8, writer: *std.Io.Writer) !void {
     try writer.writeByte('"');
+    try writeQuotedInner(text, writer);
+    try writer.writeByte('"');
+}
+
+fn writeQuotedInner(text: []const u8, writer: *std.Io.Writer) !void {
     for (text) |c| {
         switch (c) {
             '\\' => try writer.writeAll("\\\\"),
@@ -267,7 +358,6 @@ fn writeQuoted(text: []const u8, writer: *std.Io.Writer) !void {
             else => try writer.writeByte(c),
         }
     }
-    try writer.writeByte('"');
 }
 
 /// Escapes Graphviz `shape=record` structural metacharacters (`{`, `}`, `<`, `>`, `|`)
@@ -413,22 +503,38 @@ test "emitMermaid sanitizes C4 slash IDs, numeric IDs, members, and emits namesp
     try std.testing.expect(std.mem.indexOf(u8, mmd, "c4_apps_web_api --> n_052eb7e15b8640b6 : uses") != null);
 }
 
-test "emitD2 escapes quotes and assigns monotonic member keys across compartments" {
+test "emitD2 emits UML shape: class stereotypes, clean member rows, and arrowheads" {
     const hash = @import("../sys/hash.zig");
 
     const comps = [_]scene.Compartment{
         .{ .kind = .fields, .items = &.{"+ tag: \"v1\""} },
-        .{ .kind = .methods, .items = &.{"+ run()"} },
+        .{ .kind = .methods, .items = &.{
+            "+ run()",
+            "+ fn charge(&self, x: u32) -> Result<Ok, Err>",
+            "+ func (r *Repo) Get(id string) (Item, error)",
+        } },
     };
     var nodes = [_]scene.Node{
         .{
             .id = "c4:apps/web-api",
             .cluster_id = null,
             .title = "Web \"API\"",
-            .stereotypes = &.{},
+            .stereotypes = &.{"struct"},
             .source_ref = .{ .path = "apps/web-api/main.ts", .line = 1 },
             .compartments = &comps,
         },
+        .{
+            .id = "ent:iface",
+            .cluster_id = null,
+            .title = "Runner",
+            .stereotypes = &.{"interface"},
+            .source_ref = .{ .path = "apps/web-api/runner.ts", .line = 1 },
+            .compartments = &.{},
+        },
+    };
+    var edges = [_]scene.Edge{
+        .{ .id = "e1", .from = "c4:apps/web-api", .to = "ent:iface", .kind = "implements", .label = "Runner" },
+        .{ .id = "e2", .from = "c4:apps/web-api", .to = "ent:iface", .kind = "composes", .label = "runner" },
     };
 
     var s: scene.SceneIR = .{
@@ -438,7 +544,7 @@ test "emitD2 escapes quotes and assigns monotonic member keys across compartment
         .config_hash = hash.formatPrefixedHex(hash.hashBytes("cfg")),
         .clusters = &.{},
         .nodes = &nodes,
-        .edges = &.{},
+        .edges = &edges,
     };
     try s.finalize(std.testing.allocator);
 
@@ -448,8 +554,13 @@ test "emitD2 escapes quotes and assigns monotonic member keys across compartment
     const d2 = out.written();
 
     try std.testing.expect(std.mem.indexOf(u8, d2, "c4_apps_web_api: \"Web \\\"API\\\"\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, d2, "m0: \"+ tag: \\\"v1\\\"\"") != null);
-    try std.testing.expect(std.mem.indexOf(u8, d2, "m1: \"+ run()\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "\"<<struct>>\": \"\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "\"+ tag\": \"\\\"v1\\\"\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "\"+ run()\": \"\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "\"+ fn charge(&self, x: u32)\": \"Result<Ok, Err>\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "\"+ func (r *Repo) Get(id string)\": \"(Item, error)\"") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "c4_apps_web_api -> ent_iface: \"Runner\" { style.stroke-dash: 4; target-arrowhead.shape: triangle; target-arrowhead.style.filled: false }") != null);
+    try std.testing.expect(std.mem.indexOf(u8, d2, "c4_apps_web_api <-> ent_iface: \"runner\" { source-arrowhead.shape: diamond; source-arrowhead.style.filled: true }") != null);
 }
 
 test "emitDot escapes shape=record metacharacters and emitMermaid escapes label specials" {
