@@ -1,0 +1,600 @@
+# CodeMap D2 (codemap_architecture, blake3:e4e7f8b067b6368965c25cf1ed728601dad98f9b904e36b67aadb550052acb8b)
+direction: down
+
+src: "src" {
+  0b020c63cb923992: "ExitCode" {
+    shape: class
+  }
+}
+
+src/config: "src/config" {
+  122b13d0b408dfc6: "AdapterKind" {
+    shape: class
+    m0: "+ fn extension(self: AdapterKind) []const u8"
+    m1: "+ fn fromStr(s: []const u8) !AdapterKind"
+  }
+  2d6f2089e1b9022c: "ViewConfig" {
+    shape: class
+    m0: "+ aggregate_multi_edges: bool"
+    m1: "+ collapse_external: bool"
+    m2: "+ direction: Direction"
+    m3: "+ edges: []const []const u8"
+    m4: "+ entry_symbols: []const []const u8"
+    m5: "+ exclude: []const []const u8"
+    m6: "+ group_depth: u8"
+    m7: "+ include: []const []const u8"
+    m8: "+ lod: LodLevel"
+    m9: "+ max_hops: u8"
+    m10: "+ mode: ViewMode"
+    m11: "+ mode_set: bool"
+    m12: "+ name: []const u8"
+    m13: "+ transitive_reduction: bool"
+    m14: "+ visibility: VisibilityFilter"
+  }
+  5bb768ea0498dfcf: "Config" {
+    shape: class
+    m0: "+ adapters: []const AdapterKind"
+    m1: "+ allow_rules: []const DenyRule"
+    m2: "+ config_hash: hash.PrefixedHex"
+    m3: "+ deny_rules: []const DenyRule"
+    m4: "+ emit_scene_ir: bool"
+    m5: "+ extract_mode: ExtractMode"
+    m6: "+ forbid_cycles: bool"
+    m7: "+ go_infer_implicit_interfaces: bool"
+    m8: "+ languages: []const []const u8"
+    m9: "+ lsp_timeout_ms: u32"
+    m10: "+ max_lsp_inflight: u32"
+    m11: "+ output_dir: []const u8"
+    m12: "+ project_name: []const u8"
+    m13: "+ project_root: []const u8"
+    m14: "+ respect_gitignore: bool"
+    m15: "+ rust_merge_inherent_impls: bool"
+    m16: "+ views: []const ViewConfig"
+  }
+  67b0b605aa05b6ef: "LodLevel" {
+    shape: class
+    m0: "+ fn fromStr(s: []const u8) !LodLevel"
+  }
+  68fae6c46ab06d49: "ViewMode" {
+    shape: class
+    m0: "+ fn fromStr(s: []const u8) !ViewMode"
+    m1: "+ fn toStr(self: ViewMode) []const u8"
+  }
+  6be90e32e826ad80: "VisibilityFilter" {
+    shape: class
+    m0: "+ fn fromStr(s: []const u8) !VisibilityFilter"
+  }
+  800a9bd33498a7f6: "ExtractMode" {
+    shape: class
+    m0: "+ fn fromStr(s: []const u8) !ExtractMode"
+    m1: "+ fn toStr(self: ExtractMode) []const u8"
+  }
+  bafa3ba116212f88: "DenyRule" {
+    shape: class
+    m0: "+ from_glob: []const u8"
+    m1: "+ to_glob: []const u8"
+  }
+  ca432278d4e99465: "Direction" {
+    shape: class
+    m0: "+ fn fromStr(s: []const u8) !Direction"
+    m1: "+ fn toStr(self: Direction) []const u8"
+  }
+}
+
+src/extract: "src/extract" {
+  052eb7e15b8640b6: "ExtractResult" {
+    shape: class
+    m0: "+ unresolved: []UnresolvedRef"
+  }
+  201d0410b80f791b: "Parser" {
+    shape: class
+    m0: "+ raw: *TSParser"
+    m0: "+ fn deinit(self: *Parser) void"
+    m1: "+ fn init() !Parser"
+    m2: "+ fn parseString(self: *Parser, source: []const u8) !Tree"
+    m3: "+ fn setLanguage(self: *Parser, lang: *const TSLanguage) bool"
+  }
+  2bc809b8838bcee8: "LspRunSummary" {
+    shape: class
+    m0: "+ attempted: usize"
+    m1: "+ remaining_unresolved: usize"
+    m2: "+ resolved: usize"
+    m3: "+ servers_missing: usize"
+  }
+  2ccd8abb0c5213b0: "TSQueryCursor" {
+    shape: class
+  }
+  3840209a03f68c3b: "TSQuery" {
+    shape: class
+  }
+  41930b046d4af726: "Query" {
+    shape: class
+    m0: "+ raw: *TSQuery"
+    m0: "+ fn captureName(self: *const Query, index: u32) []const u8"
+    m1: "+ fn deinit(self: *Query) void"
+    m2: "+ fn init(lang: *const TSLanguage, source: []const u8) !Query"
+  }
+  4cd14e5c626edfe2: "Tree" {
+    shape: class
+    m0: "+ raw: *TSTree"
+    m0: "+ fn deinit(self: *Tree) void"
+    m1: "+ fn rootNode(self: *const Tree) Node"
+  }
+  57c8ece2daec0434: "TSTree" {
+    shape: class
+  }
+  760936c05fbc9105: "TSNode" {
+    shape: class
+    m0: "+ context: [4]u32"
+    m1: "+ id: ?*const anyopaque"
+    m2: "+ tree: ?*const TSTree"
+  }
+  77ad2c9e4951aada: "GrammarPack" {
+    shape: class
+    m0: "+ language: workspace.Language"
+    m1: "+ query_scm: []const u8"
+    m2: "+ ts_language_fn: LanguageFn"
+  }
+  7cedf8f717f037f1: "QueryCursor" {
+    shape: class
+    m0: "+ raw: *TSQueryCursor"
+    m0: "+ fn deinit(self: *QueryCursor) void"
+    m1: "+ fn exec(self: *QueryCursor, query: *const Query, root: Node) void"
+    m2: "+ fn init() !QueryCursor"
+    m3: "+ fn nextCapture(self: *QueryCursor, out_match: *TSQueryMatch) ?u32"
+    m4: "+ fn nextMatch(self: *QueryCursor) ?TSQueryMatch"
+  }
+  7fdb814776a8a06e: "PatchStatus" {
+    shape: class
+  }
+  809f05b9f08fb567: "Node" {
+    shape: class
+    m0: "+ raw: TSNode"
+    m0: "+ fn childByFieldName(self: Node, name: []const u8) ?Node"
+    m1: "+ fn endByte(self: Node) u32"
+    m2: "+ fn endPoint(self: Node) TSPoint"
+    m3: "+ fn isNull(self: Node) bool"
+    m4: "+ fn kind(self: Node) []const u8"
+    m5: "+ fn namedChild(self: Node, idx: u32) Node"
+    m6: "+ fn namedChildCount(self: Node) u32"
+    m7: "+ fn slice(self: Node, source: []const u8) []const u8"
+    m8: "+ fn startByte(self: Node) u32"
+    m9: "+ fn startPoint(self: Node) TSPoint"
+  }
+  959c30f99ecc1fbe: "TSLanguage" {
+    shape: class
+  }
+  9dfe6fff5fedf245: "TSQueryCapture" {
+    shape: class
+    m0: "+ index: u32"
+    m1: "+ node: TSNode"
+  }
+  b0f246271e37129c: "DecodedFrame" {
+    shape: class
+    m0: "+ consumed: usize"
+    m1: "+ payload: []const u8"
+  }
+  b4038b5a2fdf9be2: "LspPatch" {
+    shape: class
+    m0: "+ req_id: u32"
+    m1: "+ resolved_kind: ir.EdgeKind"
+    m2: "+ status: PatchStatus"
+    m3: "+ target_col: u32"
+    m4: "+ target_line: u32"
+    m5: "+ target_node: ?ir.NodeId"
+    m6: "+ target_uri: ?[]const u8"
+  }
+  b6234052ec65dfd6: "TSParser" {
+    shape: class
+  }
+  ce0ecc55bee26520: "TSPoint" {
+    shape: class
+    m0: "+ column: u32"
+    m1: "+ row: u32"
+  }
+  cebe26fbc64cb269: "TSQueryMatch" {
+    shape: class
+    m0: "+ capture_count: u16"
+    m1: "+ captures: [*]const TSQueryCapture"
+    m2: "+ id: u32"
+    m3: "+ pattern_index: u16"
+  }
+  f4f2a25ca401c6fe: "UnresolvedRef" {
+    shape: class
+    m0: "+ col: u32"
+    m1: "+ file_node: ir.NodeId"
+    m2: "+ from_node: ir.NodeId"
+    m3: "+ kind: ir.EdgeKind"
+    m4: "+ line: u32"
+    m5: "+ raw_target: []const u8"
+    m6: "+ req_id: u32"
+  }
+}
+
+src/guardrail: "src/guardrail" {
+  6d5bd3d2578462b6: "CycleScc" {
+    shape: class
+    m0: "+ members: []const []const u8"
+  }
+  8cbdf12e29402af8: "DriftStatus" {
+    shape: class
+  }
+  d36437474c4ecc38: "GuardrailReport" {
+    shape: class
+    m0: "+ cycles: []const CycleScc"
+    m1: "+ violations: []DenyViolation"
+    m0: "+ fn hasFailures(self: GuardrailReport) bool"
+  }
+  ff041467b6a082cd: "DenyViolation" {
+    shape: class
+    m0: "+ from_fqn: []const u8"
+    m1: "+ from_path: []const u8"
+    m2: "+ rule_from: []const u8"
+    m3: "+ rule_to: []const u8"
+    m4: "+ to_fqn: []const u8"
+    m5: "+ to_path: []const u8"
+  }
+}
+
+src/ir: "src/ir" {
+  0a1e7ff29fc57105: "EdgeKind" {
+    shape: class
+    m0: "+ fn toStr(self: EdgeKind) []const u8"
+  }
+  0d3805a1a734cc1c: "ResolutionKind" {
+    shape: class
+    m0: "+ fn toStr(self: ResolutionKind) []const u8"
+  }
+  11f491b23831ea0c: "MemberNode" {
+    shape: class
+    m0: "+ kind: MemberKind"
+    m1: "+ name: StringId"
+    m2: "+ owner: NodeId"
+    m3: "+ signature: StringId"
+    m4: "+ type_ref: NodeId"
+    m5: "+ visibility: Visibility"
+  }
+  133f30610f77193a: "EdgeNode" {
+    shape: class
+    m0: "+ canonical_id: hash.Digest"
+    m1: "+ from: NodeId"
+    m2: "+ kind: EdgeKind"
+    m3: "+ label: StringId"
+    m4: "+ resolution: ResolutionKind"
+    m5: "+ source_span: SourceSpan"
+    m6: "+ to: NodeId"
+  }
+  600d94ad478af321: "StringPool" {
+    shape: class
+    m0: "+ arena: std.mem.Allocator"
+    m1: "+ index: std.StringHashMapUnmanaged(StringId)"
+    m2: "+ strings: std.ArrayList([]const u8)"
+    m0: "+ fn get(self: *const StringPool, id: StringId) []const u8"
+    m1: "+ fn init(arena: std.mem.Allocator) StringPool"
+    m2: "+ fn intern(self: *StringPool, s: []const u8) !StringId"
+  }
+  a804346db8f9adfc: "SemanticGraph" {
+    shape: class
+    m0: "+ arena: std.mem.Allocator"
+    m1: "+ edges: std.ArrayList(EdgeNode)"
+    m2: "+ frozen: bool"
+    m3: "+ members: std.ArrayList(MemberNode)"
+    m4: "+ node_index: std.AutoHashMapUnmanaged(hash.Digest, NodeId)"
+    m5: "+ nodes: std.ArrayList(Node)"
+    m6: "+ strings: StringPool"
+    m0: "+ fn addContainer("
+    m1: "+ fn addEdge("
+    m2: "+ fn addMember("
+    m3: "+ fn declarationCount(self: *const SemanticGraph) usize"
+    m4: "+ fn fileOf(self: *const SemanticGraph, id: NodeId) ?NodeId"
+    m5: "+ fn freeze(self: *SemanticGraph) !void"
+    m6: "+ fn init(arena: std.mem.Allocator) SemanticGraph"
+    m7: "+ fn relPathOf(self: *const SemanticGraph, id: NodeId) []const u8"
+    m8: "+ fn upsertNode("
+  }
+  bddfaff4135b920a: "NodeKind" {
+    shape: class
+    m0: "+ fn isContainer(self: NodeKind) bool"
+    m1: "+ fn isDeclaration(self: NodeKind) bool"
+    m2: "+ fn stereotype(self: NodeKind) []const u8"
+  }
+  c5a4383bddc2d120: "MemberKind" {
+    shape: class
+  }
+  d5678fd0df0d7547: "SourceSpan" {
+    shape: class
+    m0: "+ col: u32"
+    m1: "+ end_col: u32"
+    m2: "+ end_line: u32"
+    m3: "+ file_node: NodeId"
+    m4: "+ line: u32"
+  }
+  d97b31009ddf60ac: "Visibility" {
+    shape: class
+    m0: "+ fn symbol(self: Visibility) []const u8"
+  }
+  db7eacb7f1778c2b: "Node" {
+    shape: class
+    m0: "+ canonical_id: hash.Digest"
+    m1: "+ content_hash: hash.Digest"
+    m2: "+ fqn: StringId"
+    m3: "+ kind: NodeKind"
+    m4: "+ member_len: u32"
+    m5: "+ member_start: u32"
+    m6: "+ name: StringId"
+    m7: "+ parent: NodeId"
+    m8: "+ primary_span: SourceSpan"
+    m9: "+ rel_path: StringId"
+    m10: "+ stereotype: StringId"
+    m11: "+ visibility: Visibility"
+  }
+}
+
+src/scene: "src/scene" {
+  11f791c4f263010a: "DiffStatus" {
+    shape: class
+  }
+  170775bbfe1a72bf: "SourceRef" {
+    shape: class
+    m0: "+ col: u32"
+    m1: "+ end_col: u32"
+    m2: "+ end_line: u32"
+    m3: "+ line: u32"
+    m4: "+ path: []const u8"
+  }
+  3387065c72393f5f: "EdgeDelta" {
+    shape: class
+    m0: "+ from: []const u8"
+    m1: "+ id: []const u8"
+    m2: "+ kind: []const u8"
+    m3: "+ label: []const u8"
+    m4: "+ to: []const u8"
+  }
+  3e89200cfe1a379f: "Cluster" {
+    shape: class
+    m0: "+ id: []const u8"
+    m1: "+ kind: ClusterKind"
+    m2: "+ label: []const u8"
+    m3: "+ parent_id: ?[]const u8"
+  }
+  3fdec1251e51868b: "CompartmentKind" {
+    shape: class
+    m0: "+ fn toStr(self: CompartmentKind) []const u8"
+  }
+  4e6587c922bb4abb: "SceneIR" {
+    shape: class
+    m0: "+ clusters: []Cluster"
+    m1: "+ config_hash: hash.PrefixedHex"
+    m2: "+ content_hash: hash.PrefixedHex"
+    m3: "+ diagram_kind: []const u8"
+    m4: "+ direction: config.Direction"
+    m5: "+ edges: []Edge"
+    m6: "+ finalized: bool"
+    m7: "+ mode: config.ViewMode"
+    m8: "+ nodes: []Node"
+    m9: "+ schema_version: []const u8"
+    m10: "+ sources: []SourceEntry"
+    m11: "+ view_name: []const u8"
+    m0: "+ fn finalize(self: *SceneIR, allocator: std.mem.Allocator) !void"
+    m1: "+ fn serializeCanonical(self: *const SceneIR, writer: *std.Io.Writer) !void"
+  }
+  5baebb02fe009728: "SceneDiff" {
+    shape: class
+    m0: "+ committed_hash: ?[]const u8"
+    m1: "+ edges_added: []const EdgeDelta"
+    m2: "+ edges_removed: []const EdgeDelta"
+    m3: "+ expected_hash: []const u8"
+    m4: "+ nodes_added: []const NodeDelta"
+    m5: "+ nodes_modified: []const NodeModDelta"
+    m6: "+ nodes_removed: []const NodeDelta"
+    m7: "+ sources_changed: []const SourceDelta"
+    m8: "+ status: DiffStatus"
+    m9: "+ view_name: []const u8"
+    m0: "+ fn hasDrift(self: SceneDiff) bool"
+    m1: "+ fn writeHuman(self: SceneDiff, writer: *std.Io.Writer) !void"
+    m2: "+ fn writeJson(self: SceneDiff, writer: *std.Io.Writer) !void"
+  }
+  7fe16f1c9ec09d9a: "Node" {
+    shape: class
+    m0: "+ cluster_id: ?[]const u8"
+    m1: "+ compartments: []const Compartment"
+    m2: "+ id: []const u8"
+    m3: "+ source_ref: SourceRef"
+    m4: "+ stereotypes: []const []const u8"
+    m5: "+ title: []const u8"
+  }
+  84c0c4f46a4e4756: "NodeModDelta" {
+    shape: class
+    m0: "+ detail: []const u8"
+    m1: "+ id: []const u8"
+    m2: "+ line: u32"
+    m3: "+ path: []const u8"
+    m4: "+ title: []const u8"
+  }
+  9ba134d89272484e: "SourceEntry" {
+    shape: class
+    m0: "+ content_hash: hash.PrefixedHex"
+    m1: "+ path: []const u8"
+  }
+  9de8819e88f4625a: "Edge" {
+    shape: class
+    m0: "+ from: []const u8"
+    m1: "+ id: []const u8"
+    m2: "+ kind: []const u8"
+    m3: "+ label: []const u8"
+    m4: "+ multiplicity: []const u8"
+    m5: "+ resolution: []const u8"
+    m6: "+ seq: ?u32"
+    m7: "+ to: []const u8"
+  }
+  a5e8bf9ce7b99863: "Compartment" {
+    shape: class
+    m0: "+ items: []const []const u8"
+    m1: "+ kind: CompartmentKind"
+  }
+  c2ebf9de027026fa: "ClusterKind" {
+    shape: class
+    m0: "+ fn toStr(self: ClusterKind) []const u8"
+  }
+  cafbce1a706237cb: "NodeDelta" {
+    shape: class
+    m0: "+ id: []const u8"
+    m1: "+ line: u32"
+    m2: "+ path: []const u8"
+    m3: "+ title: []const u8"
+  }
+  fd5b5fbca9ae937d: "SourceDelta" {
+    shape: class
+    m0: "+ change: []const u8"
+    m1: "+ new_hash: ?[]const u8"
+    m2: "+ old_hash: ?[]const u8"
+    m3: "+ path: []const u8"
+  }
+}
+
+src/sys: "src/sys" {
+  49840e6ec4114b5c: "MultiplexerConfig" {
+    shape: class
+    m0: "+ max_inflight: u32"
+    m1: "+ poll_interval_ms: u32"
+  }
+  f93b0faf95cc6334: "LspServerSpec" {
+    shape: class
+    m0: "+ argv: []const []const u8"
+    m1: "+ language_id: []const u8"
+    m2: "+ timeout_ms: u32"
+    m3: "+ workspace_root: []const u8"
+  }
+}
+
+src/telemetry: "src/telemetry" {
+  17b679185058685b: "CouplingMetric" {
+    shape: class
+    m0: "+ ca: u32"
+    m1: "+ ce: u32"
+    m2: "+ instability: f64"
+    m3: "+ rel_path: []const u8"
+  }
+  c940b3f7f92906e5: "TraceSpan" {
+    shape: class
+    m0: "+ cat: []const u8"
+    m1: "+ dur_us: u64"
+    m2: "+ name: []const u8"
+    m3: "+ tid: u32"
+    m4: "+ ts_us: u64"
+  }
+  f2f3709fde417cff: "ResolutionStats" {
+    shape: class
+    m0: "+ exact_lsp: usize"
+    m1: "+ import_resolved: usize"
+    m2: "+ scip: usize"
+    m3: "+ syntactic: usize"
+    m4: "+ total_edges: usize"
+    m5: "+ unresolved: usize"
+  }
+}
+
+src/view: "src/view" {
+  2e82df011efd0e2d: "DropRecord" {
+    shape: class
+    m0: "+ reason: DropReason"
+    m1: "+ rule: []const u8"
+    m2: "+ target_id: []const u8"
+    m3: "+ target_kind: []const u8"
+  }
+  36fb1e05c6f98d7a: "ProjectionOutput" {
+    shape: class
+    m0: "+ drops: []DropRecord"
+    m1: "+ scene_ir: scene.SceneIR"
+  }
+  c3b7bd5e739e02a5: "DropReason" {
+    shape: class
+    m0: "+ fn toStr(self: DropReason) []const u8"
+  }
+}
+
+src/workspace: "src/workspace" {
+  1fa21a06f9d27ec9: "CacheLevel" {
+    shape: class
+    m0: "+ fn dirName(self: CacheLevel) []const u8"
+    m1: "+ fn ext(self: CacheLevel) []const u8"
+    m2: "+ fn maxReadBytes(self: CacheLevel) usize"
+  }
+  36951da76bf8d72e: "WalkOptions" {
+    shape: class
+    m0: "+ exclude_globs: []const []const u8"
+    m1: "+ include_globs: []const []const u8"
+    m2: "+ languages: []const []const u8"
+    m3: "+ respect_gitignore: bool"
+  }
+  649f24bdda4b342e: "Language" {
+    shape: class
+    m0: "+ fn defaultLspCommand(self: Language) ?[]const []const u8"
+    m1: "+ fn fromExtension(rel_path: []const u8) Language"
+    m2: "+ fn grammarVersion(self: Language) []const u8"
+  }
+  6ab537640520192e: "FileEntry" {
+    shape: class
+    m0: "+ bytes: []const u8"
+    m1: "+ content_hash: hash.Digest"
+    m2: "+ file_id: u32"
+    m3: "+ l1_cache_key: hash.Digest"
+    m4: "+ language: Language"
+    m5: "+ rel_path: []const u8"
+  }
+}
+
+src/extract.052eb7e15b8640b6 -> src/extract.f4f2a25ca401c6fe: "UnresolvedRef"
+src/ir.db7eacb7f1778c2b -> src/ir.bddfaff4135b920a: "NodeKind"
+src/extract.cebe26fbc64cb269 -> src/extract.9dfe6fff5fedf245: "TSQueryCapture"
+src/extract.f4f2a25ca401c6fe -> src/ir.0a1e7ff29fc57105: "EdgeKind"
+src/ir.11f491b23831ea0c -> src/ir.c5a4383bddc2d120: "MemberKind"
+src/scene.7fe16f1c9ec09d9a -> src/scene.170775bbfe1a72bf: "SourceRef"
+src/scene.7fe16f1c9ec09d9a -> src/scene.a5e8bf9ce7b99863: "Compartment"
+src/guardrail.d36437474c4ecc38 -> src/guardrail.ff041467b6a082cd: "DenyViolation"
+src/scene.5baebb02fe009728 -> src/scene.11f791c4f263010a: "DiffStatus"
+src/extract.809f05b9f08fb567 -> src/extract.760936c05fbc9105: "TSNode"
+src/config.5bb768ea0498dfcf -> src/config.800a9bd33498a7f6: "ExtractMode"
+src/extract.77ad2c9e4951aada -> src/workspace.649f24bdda4b342e: "Language"
+src/guardrail.d36437474c4ecc38 -> src/guardrail.6d5bd3d2578462b6: "CycleScc"
+src/ir.db7eacb7f1778c2b -> src/ir.d97b31009ddf60ac: "Visibility"
+src/scene.4e6587c922bb4abb -> src/scene.3e89200cfe1a379f: "Cluster"
+src/view.2e82df011efd0e2d -> src/view.c3b7bd5e739e02a5: "DropReason"
+src/ir.133f30610f77193a -> src/ir.0a1e7ff29fc57105: "EdgeKind"
+src/extract.9dfe6fff5fedf245 -> src/extract.760936c05fbc9105: "TSNode"
+src/ir.a804346db8f9adfc -> src/ir.db7eacb7f1778c2b: "Node"
+src/scene.5baebb02fe009728 -> src/scene.fd5b5fbca9ae937d: "SourceDelta"
+src/scene.5baebb02fe009728 -> src/scene.3387065c72393f5f: "EdgeDelta"
+src/scene.5baebb02fe009728 -> src/scene.3387065c72393f5f: "EdgeDelta"
+src/ir.133f30610f77193a -> src/ir.d5678fd0df0d7547: "SourceSpan"
+src/ir.a804346db8f9adfc -> src/ir.600d94ad478af321: "StringPool"
+src/extract.7cedf8f717f037f1 -> src/extract.2ccd8abb0c5213b0: "TSQueryCursor"
+src/workspace.6ab537640520192e -> src/workspace.649f24bdda4b342e: "Language"
+src/extract.41930b046d4af726 -> src/extract.3840209a03f68c3b: "TSQuery"
+src/scene.4e6587c922bb4abb -> src/scene.9ba134d89272484e: "SourceEntry"
+src/scene.a5e8bf9ce7b99863 -> src/scene.3fdec1251e51868b: "CompartmentKind"
+src/ir.133f30610f77193a -> src/ir.0d3805a1a734cc1c: "ResolutionKind"
+src/ir.11f491b23831ea0c -> src/ir.d97b31009ddf60ac: "Visibility"
+src/config.2d6f2089e1b9022c -> src/config.ca432278d4e99465: "Direction"
+src/scene.4e6587c922bb4abb -> src/scene.7fe16f1c9ec09d9a: "Node"
+src/config.2d6f2089e1b9022c -> src/config.6be90e32e826ad80: "VisibilityFilter"
+src/scene.5baebb02fe009728 -> src/scene.84c0c4f46a4e4756: "NodeModDelta"
+src/extract.b4038b5a2fdf9be2 -> src/extract.7fdb814776a8a06e: "PatchStatus"
+src/ir.a804346db8f9adfc -> src/ir.11f491b23831ea0c: "MemberNode"
+src/extract.760936c05fbc9105 -> src/extract.57c8ece2daec0434: "TSTree"
+src/extract.201d0410b80f791b -> src/extract.b6234052ec65dfd6: "TSParser"
+src/ir.a804346db8f9adfc -> src/ir.133f30610f77193a: "EdgeNode"
+src/config.2d6f2089e1b9022c -> src/config.68fae6c46ab06d49: "ViewMode"
+src/scene.3e89200cfe1a379f -> src/scene.c2ebf9de027026fa: "ClusterKind"
+src/config.5bb768ea0498dfcf -> src/config.122b13d0b408dfc6: "AdapterKind"
+src/config.5bb768ea0498dfcf -> src/config.bafa3ba116212f88: "DenyRule"
+src/config.5bb768ea0498dfcf -> src/config.bafa3ba116212f88: "DenyRule"
+src/extract.b4038b5a2fdf9be2 -> src/ir.0a1e7ff29fc57105: "EdgeKind"
+src/scene.4e6587c922bb4abb -> src/scene.9de8819e88f4625a: "Edge"
+src/config.5bb768ea0498dfcf -> src/config.2d6f2089e1b9022c: "ViewConfig"
+src/config.2d6f2089e1b9022c -> src/config.67b0b605aa05b6ef: "LodLevel"
+src/scene.5baebb02fe009728 -> src/scene.cafbce1a706237cb: "NodeDelta"
+src/scene.5baebb02fe009728 -> src/scene.cafbce1a706237cb: "NodeDelta"
+src/ir.db7eacb7f1778c2b -> src/ir.d5678fd0df0d7547: "SourceSpan"
+src/extract.4cd14e5c626edfe2 -> src/extract.57c8ece2daec0434: "TSTree"
+src/view.36fb1e05c6f98d7a -> src/view.2e82df011efd0e2d: "DropRecord"

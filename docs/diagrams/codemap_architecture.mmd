@@ -1,0 +1,569 @@
+classDiagram
+  direction TB
+  class 052eb7e15b8640b6["ExtractResult"] {
+    <<struct>>
+    + unresolved: []UnresolvedRef
+  }
+  class 0a1e7ff29fc57105["EdgeKind"] {
+    <<sum-type>>
+    + fn toStr(self: EdgeKind) []const u8
+  }
+  class 0b020c63cb923992["ExitCode"] {
+    <<sum-type>>
+  }
+  class 0d3805a1a734cc1c["ResolutionKind"] {
+    <<sum-type>>
+    + fn toStr(self: ResolutionKind) []const u8
+  }
+  class 11f491b23831ea0c["MemberNode"] {
+    <<struct>>
+    + kind: MemberKind
+    + name: StringId
+    + owner: NodeId
+    + signature: StringId
+    + type_ref: NodeId
+    + visibility: Visibility
+  }
+  class 11f791c4f263010a["DiffStatus"] {
+    <<sum-type>>
+  }
+  class 122b13d0b408dfc6["AdapterKind"] {
+    <<sum-type>>
+    + fn extension(self: AdapterKind) []const u8
+    + fn fromStr(s: []const u8) !AdapterKind
+  }
+  class 133f30610f77193a["EdgeNode"] {
+    <<struct>>
+    + canonical_id: hash.Digest
+    + from: NodeId
+    + kind: EdgeKind
+    + label: StringId
+    + resolution: ResolutionKind
+    + source_span: SourceSpan
+    + to: NodeId
+  }
+  class 170775bbfe1a72bf["SourceRef"] {
+    <<struct>>
+    + col: u32
+    + end_col: u32
+    + end_line: u32
+    + line: u32
+    + path: []const u8
+  }
+  class 17b679185058685b["CouplingMetric"] {
+    <<struct>>
+    + ca: u32
+    + ce: u32
+    + instability: f64
+    + rel_path: []const u8
+  }
+  class 1fa21a06f9d27ec9["CacheLevel"] {
+    <<sum-type>>
+    + fn dirName(self: CacheLevel) []const u8
+    + fn ext(self: CacheLevel) []const u8
+    + fn maxReadBytes(self: CacheLevel) usize
+  }
+  class 201d0410b80f791b["Parser"] {
+    <<struct>>
+    + raw: *TSParser
+    + fn deinit(self: *Parser) void
+    + fn init() !Parser
+    + fn parseString(self: *Parser, source: []const u8) !Tree
+    + fn setLanguage(self: *Parser, lang: *const TSLanguage) bool
+  }
+  class 2bc809b8838bcee8["LspRunSummary"] {
+    <<struct>>
+    + attempted: usize
+    + remaining_unresolved: usize
+    + resolved: usize
+    + servers_missing: usize
+  }
+  class 2ccd8abb0c5213b0["TSQueryCursor"] {
+    <<struct>>
+  }
+  class 2d6f2089e1b9022c["ViewConfig"] {
+    <<struct>>
+    + aggregate_multi_edges: bool
+    + collapse_external: bool
+    + direction: Direction
+    + edges: []const []const u8
+    + entry_symbols: []const []const u8
+    + exclude: []const []const u8
+    + group_depth: u8
+    + include: []const []const u8
+    + lod: LodLevel
+    + max_hops: u8
+    + mode: ViewMode
+    + mode_set: bool
+    + name: []const u8
+    + transitive_reduction: bool
+    + visibility: VisibilityFilter
+  }
+  class 2e82df011efd0e2d["DropRecord"] {
+    <<struct>>
+    + reason: DropReason
+    + rule: []const u8
+    + target_id: []const u8
+    + target_kind: []const u8
+  }
+  class 3387065c72393f5f["EdgeDelta"] {
+    <<struct>>
+    + from: []const u8
+    + id: []const u8
+    + kind: []const u8
+    + label: []const u8
+    + to: []const u8
+  }
+  class 36951da76bf8d72e["WalkOptions"] {
+    <<struct>>
+    + exclude_globs: []const []const u8
+    + include_globs: []const []const u8
+    + languages: []const []const u8
+    + respect_gitignore: bool
+  }
+  class 36fb1e05c6f98d7a["ProjectionOutput"] {
+    <<struct>>
+    + drops: []DropRecord
+    + scene_ir: scene.SceneIR
+  }
+  class 3840209a03f68c3b["TSQuery"] {
+    <<struct>>
+  }
+  class 3e89200cfe1a379f["Cluster"] {
+    <<struct>>
+    + id: []const u8
+    + kind: ClusterKind
+    + label: []const u8
+    + parent_id: ?[]const u8
+  }
+  class 3fdec1251e51868b["CompartmentKind"] {
+    <<sum-type>>
+    + fn toStr(self: CompartmentKind) []const u8
+  }
+  class 41930b046d4af726["Query"] {
+    <<struct>>
+    + raw: *TSQuery
+    + fn captureName(self: *const Query, index: u32) []const u8
+    + fn deinit(self: *Query) void
+    + fn init(lang: *const TSLanguage, source: []const u8) !Query
+  }
+  class 49840e6ec4114b5c["MultiplexerConfig"] {
+    <<struct>>
+    + max_inflight: u32
+    + poll_interval_ms: u32
+  }
+  class 4cd14e5c626edfe2["Tree"] {
+    <<struct>>
+    + raw: *TSTree
+    + fn deinit(self: *Tree) void
+    + fn rootNode(self: *const Tree) Node
+  }
+  class 4e6587c922bb4abb["SceneIR"] {
+    <<struct>>
+    + clusters: []Cluster
+    + config_hash: hash.PrefixedHex
+    + content_hash: hash.PrefixedHex
+    + diagram_kind: []const u8
+    + direction: config.Direction
+    + edges: []Edge
+    + finalized: bool
+    + mode: config.ViewMode
+    + nodes: []Node
+    + schema_version: []const u8
+    + sources: []SourceEntry
+    + view_name: []const u8
+    + fn finalize(self: *SceneIR, allocator: std.mem.Allocator) !void
+    + fn serializeCanonical(self: *const SceneIR, writer: *std.Io.Writer) !void
+  }
+  class 57c8ece2daec0434["TSTree"] {
+    <<struct>>
+  }
+  class 5baebb02fe009728["SceneDiff"] {
+    <<struct>>
+    + committed_hash: ?[]const u8
+    + edges_added: []const EdgeDelta
+    + edges_removed: []const EdgeDelta
+    + expected_hash: []const u8
+    + nodes_added: []const NodeDelta
+    + nodes_modified: []const NodeModDelta
+    + nodes_removed: []const NodeDelta
+    + sources_changed: []const SourceDelta
+    + status: DiffStatus
+    + view_name: []const u8
+    + fn hasDrift(self: SceneDiff) bool
+    + fn writeHuman(self: SceneDiff, writer: *std.Io.Writer) !void
+    + fn writeJson(self: SceneDiff, writer: *std.Io.Writer) !void
+  }
+  class 5bb768ea0498dfcf["Config"] {
+    <<struct>>
+    + adapters: []const AdapterKind
+    + allow_rules: []const DenyRule
+    + config_hash: hash.PrefixedHex
+    + deny_rules: []const DenyRule
+    + emit_scene_ir: bool
+    + extract_mode: ExtractMode
+    + forbid_cycles: bool
+    + go_infer_implicit_interfaces: bool
+    + languages: []const []const u8
+    + lsp_timeout_ms: u32
+    + max_lsp_inflight: u32
+    + output_dir: []const u8
+    + project_name: []const u8
+    + project_root: []const u8
+    + respect_gitignore: bool
+    + rust_merge_inherent_impls: bool
+    + views: []const ViewConfig
+  }
+  class 600d94ad478af321["StringPool"] {
+    <<struct>>
+    + arena: std.mem.Allocator
+    + index: std.StringHashMapUnmanaged(StringId)
+    + strings: std.ArrayList([]const u8)
+    + fn get(self: *const StringPool, id: StringId) []const u8
+    + fn init(arena: std.mem.Allocator) StringPool
+    + fn intern(self: *StringPool, s: []const u8) !StringId
+  }
+  class 649f24bdda4b342e["Language"] {
+    <<sum-type>>
+    + fn defaultLspCommand(self: Language) ?[]const []const u8
+    + fn fromExtension(rel_path: []const u8) Language
+    + fn grammarVersion(self: Language) []const u8
+  }
+  class 67b0b605aa05b6ef["LodLevel"] {
+    <<sum-type>>
+    + fn fromStr(s: []const u8) !LodLevel
+  }
+  class 68fae6c46ab06d49["ViewMode"] {
+    <<sum-type>>
+    + fn fromStr(s: []const u8) !ViewMode
+    + fn toStr(self: ViewMode) []const u8
+  }
+  class 6ab537640520192e["FileEntry"] {
+    <<struct>>
+    + bytes: []const u8
+    + content_hash: hash.Digest
+    + file_id: u32
+    + l1_cache_key: hash.Digest
+    + language: Language
+    + rel_path: []const u8
+  }
+  class 6be90e32e826ad80["VisibilityFilter"] {
+    <<sum-type>>
+    + fn fromStr(s: []const u8) !VisibilityFilter
+  }
+  class 6d5bd3d2578462b6["CycleScc"] {
+    <<struct>>
+    + members: []const []const u8
+  }
+  class 760936c05fbc9105["TSNode"] {
+    <<struct>>
+    + context: [4]u32
+    + id: ?*const anyopaque
+    + tree: ?*const TSTree
+  }
+  class 77ad2c9e4951aada["GrammarPack"] {
+    <<struct>>
+    + language: workspace.Language
+    + query_scm: []const u8
+    + ts_language_fn: LanguageFn
+  }
+  class 7cedf8f717f037f1["QueryCursor"] {
+    <<struct>>
+    + raw: *TSQueryCursor
+    + fn deinit(self: *QueryCursor) void
+    + fn exec(self: *QueryCursor, query: *const Query, root: Node) void
+    + fn init() !QueryCursor
+    + fn nextCapture(self: *QueryCursor, out_match: *TSQueryMatch) ?u32
+    + fn nextMatch(self: *QueryCursor) ?TSQueryMatch
+  }
+  class 7fdb814776a8a06e["PatchStatus"] {
+    <<sum-type>>
+  }
+  class 7fe16f1c9ec09d9a["Node"] {
+    <<struct>>
+    + cluster_id: ?[]const u8
+    + compartments: []const Compartment
+    + id: []const u8
+    + source_ref: SourceRef
+    + stereotypes: []const []const u8
+    + title: []const u8
+  }
+  class 800a9bd33498a7f6["ExtractMode"] {
+    <<sum-type>>
+    + fn fromStr(s: []const u8) !ExtractMode
+    + fn toStr(self: ExtractMode) []const u8
+  }
+  class 809f05b9f08fb567["Node"] {
+    <<struct>>
+    + raw: TSNode
+    + fn childByFieldName(self: Node, name: []const u8) ?Node
+    + fn endByte(self: Node) u32
+    + fn endPoint(self: Node) TSPoint
+    + fn isNull(self: Node) bool
+    + fn kind(self: Node) []const u8
+    + fn namedChild(self: Node, idx: u32) Node
+    + fn namedChildCount(self: Node) u32
+    + fn slice(self: Node, source: []const u8) []const u8
+    + fn startByte(self: Node) u32
+    + fn startPoint(self: Node) TSPoint
+  }
+  class 84c0c4f46a4e4756["NodeModDelta"] {
+    <<struct>>
+    + detail: []const u8
+    + id: []const u8
+    + line: u32
+    + path: []const u8
+    + title: []const u8
+  }
+  class 8cbdf12e29402af8["DriftStatus"] {
+    <<sum-type>>
+  }
+  class 959c30f99ecc1fbe["TSLanguage"] {
+    <<struct>>
+  }
+  class 9ba134d89272484e["SourceEntry"] {
+    <<struct>>
+    + content_hash: hash.PrefixedHex
+    + path: []const u8
+  }
+  class 9de8819e88f4625a["Edge"] {
+    <<struct>>
+    + from: []const u8
+    + id: []const u8
+    + kind: []const u8
+    + label: []const u8
+    + multiplicity: []const u8
+    + resolution: []const u8
+    + seq: ?u32
+    + to: []const u8
+  }
+  class 9dfe6fff5fedf245["TSQueryCapture"] {
+    <<struct>>
+    + index: u32
+    + node: TSNode
+  }
+  class a5e8bf9ce7b99863["Compartment"] {
+    <<struct>>
+    + items: []const []const u8
+    + kind: CompartmentKind
+  }
+  class a804346db8f9adfc["SemanticGraph"] {
+    <<struct>>
+    + arena: std.mem.Allocator
+    + edges: std.ArrayList(EdgeNode)
+    + frozen: bool
+    + members: std.ArrayList(MemberNode)
+    + node_index: std.AutoHashMapUnmanaged(hash.Digest, NodeId)
+    + nodes: std.ArrayList(Node)
+    + strings: StringPool
+    + fn addContainer(
+    + fn addEdge(
+    + fn addMember(
+    + fn declarationCount(self: *const SemanticGraph) usize
+    + fn fileOf(self: *const SemanticGraph, id: NodeId) ?NodeId
+    + fn freeze(self: *SemanticGraph) !void
+    + fn init(arena: std.mem.Allocator) SemanticGraph
+    + fn relPathOf(self: *const SemanticGraph, id: NodeId) []const u8
+    + fn upsertNode(
+  }
+  class b0f246271e37129c["DecodedFrame"] {
+    <<struct>>
+    + consumed: usize
+    + payload: []const u8
+  }
+  class b4038b5a2fdf9be2["LspPatch"] {
+    <<struct>>
+    + req_id: u32
+    + resolved_kind: ir.EdgeKind
+    + status: PatchStatus
+    + target_col: u32
+    + target_line: u32
+    + target_node: ?ir.NodeId
+    + target_uri: ?[]const u8
+  }
+  class b6234052ec65dfd6["TSParser"] {
+    <<struct>>
+  }
+  class bafa3ba116212f88["DenyRule"] {
+    <<struct>>
+    + from_glob: []const u8
+    + to_glob: []const u8
+  }
+  class bddfaff4135b920a["NodeKind"] {
+    <<sum-type>>
+    + fn isContainer(self: NodeKind) bool
+    + fn isDeclaration(self: NodeKind) bool
+    + fn stereotype(self: NodeKind) []const u8
+  }
+  class c2ebf9de027026fa["ClusterKind"] {
+    <<sum-type>>
+    + fn toStr(self: ClusterKind) []const u8
+  }
+  class c3b7bd5e739e02a5["DropReason"] {
+    <<sum-type>>
+    + fn toStr(self: DropReason) []const u8
+  }
+  class c5a4383bddc2d120["MemberKind"] {
+    <<sum-type>>
+  }
+  class c940b3f7f92906e5["TraceSpan"] {
+    <<struct>>
+    + cat: []const u8
+    + dur_us: u64
+    + name: []const u8
+    + tid: u32
+    + ts_us: u64
+  }
+  class ca432278d4e99465["Direction"] {
+    <<sum-type>>
+    + fn fromStr(s: []const u8) !Direction
+    + fn toStr(self: Direction) []const u8
+  }
+  class cafbce1a706237cb["NodeDelta"] {
+    <<struct>>
+    + id: []const u8
+    + line: u32
+    + path: []const u8
+    + title: []const u8
+  }
+  class ce0ecc55bee26520["TSPoint"] {
+    <<struct>>
+    + column: u32
+    + row: u32
+  }
+  class cebe26fbc64cb269["TSQueryMatch"] {
+    <<struct>>
+    + capture_count: u16
+    + captures: [*]const TSQueryCapture
+    + id: u32
+    + pattern_index: u16
+  }
+  class d36437474c4ecc38["GuardrailReport"] {
+    <<struct>>
+    + cycles: []const CycleScc
+    + violations: []DenyViolation
+    + fn hasFailures(self: GuardrailReport) bool
+  }
+  class d5678fd0df0d7547["SourceSpan"] {
+    <<struct>>
+    + col: u32
+    + end_col: u32
+    + end_line: u32
+    + file_node: NodeId
+    + line: u32
+  }
+  class d97b31009ddf60ac["Visibility"] {
+    <<sum-type>>
+    + fn symbol(self: Visibility) []const u8
+  }
+  class db7eacb7f1778c2b["Node"] {
+    <<struct>>
+    + canonical_id: hash.Digest
+    + content_hash: hash.Digest
+    + fqn: StringId
+    + kind: NodeKind
+    + member_len: u32
+    + member_start: u32
+    + name: StringId
+    + parent: NodeId
+    + primary_span: SourceSpan
+    + rel_path: StringId
+    + stereotype: StringId
+    + visibility: Visibility
+  }
+  class f2f3709fde417cff["ResolutionStats"] {
+    <<struct>>
+    + exact_lsp: usize
+    + import_resolved: usize
+    + scip: usize
+    + syntactic: usize
+    + total_edges: usize
+    + unresolved: usize
+  }
+  class f4f2a25ca401c6fe["UnresolvedRef"] {
+    <<struct>>
+    + col: u32
+    + file_node: ir.NodeId
+    + from_node: ir.NodeId
+    + kind: ir.EdgeKind
+    + line: u32
+    + raw_target: []const u8
+    + req_id: u32
+  }
+  class f93b0faf95cc6334["LspServerSpec"] {
+    <<struct>>
+    + argv: []const []const u8
+    + language_id: []const u8
+    + timeout_ms: u32
+    + workspace_root: []const u8
+  }
+  class fd5b5fbca9ae937d["SourceDelta"] {
+    <<struct>>
+    + change: []const u8
+    + new_hash: ?[]const u8
+    + old_hash: ?[]const u8
+    + path: []const u8
+  }
+  class ff041467b6a082cd["DenyViolation"] {
+    <<struct>>
+    + from_fqn: []const u8
+    + from_path: []const u8
+    + rule_from: []const u8
+    + rule_to: []const u8
+    + to_fqn: []const u8
+    + to_path: []const u8
+  }
+  052eb7e15b8640b6 *-- f4f2a25ca401c6fe : UnresolvedRef
+  db7eacb7f1778c2b *-- bddfaff4135b920a : NodeKind
+  cebe26fbc64cb269 *-- 9dfe6fff5fedf245 : TSQueryCapture
+  f4f2a25ca401c6fe *-- 0a1e7ff29fc57105 : EdgeKind
+  11f491b23831ea0c *-- c5a4383bddc2d120 : MemberKind
+  7fe16f1c9ec09d9a *-- 170775bbfe1a72bf : SourceRef
+  7fe16f1c9ec09d9a *-- a5e8bf9ce7b99863 : Compartment
+  d36437474c4ecc38 *-- ff041467b6a082cd : DenyViolation
+  5baebb02fe009728 *-- 11f791c4f263010a : DiffStatus
+  809f05b9f08fb567 *-- 760936c05fbc9105 : TSNode
+  5bb768ea0498dfcf *-- 800a9bd33498a7f6 : ExtractMode
+  77ad2c9e4951aada *-- 649f24bdda4b342e : Language
+  d36437474c4ecc38 *-- 6d5bd3d2578462b6 : CycleScc
+  db7eacb7f1778c2b *-- d97b31009ddf60ac : Visibility
+  4e6587c922bb4abb *-- 3e89200cfe1a379f : Cluster
+  2e82df011efd0e2d *-- c3b7bd5e739e02a5 : DropReason
+  133f30610f77193a *-- 0a1e7ff29fc57105 : EdgeKind
+  9dfe6fff5fedf245 *-- 760936c05fbc9105 : TSNode
+  a804346db8f9adfc *-- db7eacb7f1778c2b : Node
+  5baebb02fe009728 *-- fd5b5fbca9ae937d : SourceDelta
+  5baebb02fe009728 *-- 3387065c72393f5f : EdgeDelta
+  5baebb02fe009728 *-- 3387065c72393f5f : EdgeDelta
+  133f30610f77193a *-- d5678fd0df0d7547 : SourceSpan
+  a804346db8f9adfc *-- 600d94ad478af321 : StringPool
+  7cedf8f717f037f1 *-- 2ccd8abb0c5213b0 : TSQueryCursor
+  6ab537640520192e *-- 649f24bdda4b342e : Language
+  41930b046d4af726 *-- 3840209a03f68c3b : TSQuery
+  4e6587c922bb4abb *-- 9ba134d89272484e : SourceEntry
+  a5e8bf9ce7b99863 *-- 3fdec1251e51868b : CompartmentKind
+  133f30610f77193a *-- 0d3805a1a734cc1c : ResolutionKind
+  11f491b23831ea0c *-- d97b31009ddf60ac : Visibility
+  2d6f2089e1b9022c *-- ca432278d4e99465 : Direction
+  4e6587c922bb4abb *-- 7fe16f1c9ec09d9a : Node
+  2d6f2089e1b9022c *-- 6be90e32e826ad80 : VisibilityFilter
+  5baebb02fe009728 *-- 84c0c4f46a4e4756 : NodeModDelta
+  b4038b5a2fdf9be2 *-- 7fdb814776a8a06e : PatchStatus
+  a804346db8f9adfc *-- 11f491b23831ea0c : MemberNode
+  760936c05fbc9105 *-- 57c8ece2daec0434 : TSTree
+  201d0410b80f791b *-- b6234052ec65dfd6 : TSParser
+  a804346db8f9adfc *-- 133f30610f77193a : EdgeNode
+  2d6f2089e1b9022c *-- 68fae6c46ab06d49 : ViewMode
+  3e89200cfe1a379f *-- c2ebf9de027026fa : ClusterKind
+  5bb768ea0498dfcf *-- 122b13d0b408dfc6 : AdapterKind
+  5bb768ea0498dfcf *-- bafa3ba116212f88 : DenyRule
+  5bb768ea0498dfcf *-- bafa3ba116212f88 : DenyRule
+  b4038b5a2fdf9be2 *-- 0a1e7ff29fc57105 : EdgeKind
+  4e6587c922bb4abb *-- 9de8819e88f4625a : Edge
+  5bb768ea0498dfcf *-- 2d6f2089e1b9022c : ViewConfig
+  2d6f2089e1b9022c *-- 67b0b605aa05b6ef : LodLevel
+  5baebb02fe009728 *-- cafbce1a706237cb : NodeDelta
+  5baebb02fe009728 *-- cafbce1a706237cb : NodeDelta
+  db7eacb7f1778c2b *-- d5678fd0df0d7547 : SourceSpan
+  4cd14e5c626edfe2 *-- 57c8ece2daec0434 : TSTree
+  36fb1e05c6f98d7a *-- 2e82df011efd0e2d : DropRecord
