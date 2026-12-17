@@ -588,6 +588,7 @@ fn extractRustTree(
             const fqn = try std.fmt.allocPrint(g.arena, "{s}::{s}", .{ stem, target_name });
             const owner = try g.upsertNode(.@"struct", .public, file_node, target_name, fqn, "struct", makeSpan(file_node, child));
 
+            const is_trait_impl = child.childByFieldName("trait") != null;
             if (child.childByFieldName("trait")) |trait_node| {
                 const trait_name = firstIdent(trait_node.slice(file.bytes));
                 if (trait_name.len > 0) {
@@ -614,7 +615,8 @@ fn extractRustTree(
                     if (std.mem.eql(u8, mem.kind(), "function_item")) {
                         if (mem.childByFieldName("name")) |mn| {
                             const mname = mn.slice(file.bytes);
-                            try g.addMember(owner, .method, rustVisibility(mem), mname, firstLineTrimmed(mem.slice(file.bytes)));
+                            const mvis = if (is_trait_impl) ir.Visibility.public else rustVisibility(mem);
+                            try g.addMember(owner, .method, mvis, mname, firstLineTrimmed(mem.slice(file.bytes)));
                         }
                     }
                 }
@@ -1698,4 +1700,71 @@ test "bundled Tree-sitter grammars parse Rust, Go, TypeScript, Python, Java, and
     var c_tree = try parser.parseString("class Derived : public Base { public: void run() {} };");
     defer c_tree.deinit();
     try std.testing.expectEqualStrings("translation_unit", c_tree.rootNode().kind());
+}
+
+test "Rust trait impl methods are public while inherent private methods stay private" {
+    if (!build_options.has_bundled_grammars) return;
+
+    const hash = @import("../sys/hash.zig");
+    var arena_state: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+
+    const rust_src =
+        \\pub trait Gateway {
+        \\    fn charge(&self) -> bool;
+        \\    fn default_currency(&self) -> u8 { 0 }
+        \\}
+        \\pub struct Stripe {}
+        \\impl Gateway for Stripe {
+        \\    fn charge(&self) -> bool { true }
+        \\}
+        \\impl Stripe {
+        \\    pub fn new() -> Self { Self {} }
+        \\    fn helper(&self) {}
+        \\    pub fn ping(&self) {}
+        \\}
+    ;
+
+    var g = ir.SemanticGraph.init(arena);
+    const file_node = try g.addContainer(.file, ir.NULL_IDX, "stripe.rs", "src/stripe.rs", @splat(0));
+    var unresolved: std.ArrayList(extract.UnresolvedRef) = .empty;
+    var req_id: u32 = 1;
+    const entry: workspace.FileEntry = .{
+        .file_id = 0,
+        .rel_path = "src/stripe.rs",
+        .language = .rust,
+        .content_hash = hash.hashBytes(rust_src),
+        .l1_cache_key = hash.hashBytes(rust_src),
+        .bytes = rust_src,
+    };
+
+    const ok = try tryExtractFile(&g, file_node, entry, &unresolved, &req_id, arena);
+    try std.testing.expect(ok);
+
+    var found_charge = false;
+    var found_default = false;
+    var found_new = false;
+    var found_helper = false;
+    var found_ping = false;
+    for (g.members.items) |m| {
+        const name = g.strings.get(m.name);
+        if (std.mem.eql(u8, name, "charge") and m.kind == .method) {
+            try std.testing.expectEqual(ir.Visibility.public, m.visibility);
+            found_charge = true;
+        } else if (std.mem.eql(u8, name, "default_currency")) {
+            try std.testing.expectEqual(ir.Visibility.public, m.visibility);
+            found_default = true;
+        } else if (std.mem.eql(u8, name, "new")) {
+            try std.testing.expectEqual(ir.Visibility.public, m.visibility);
+            found_new = true;
+        } else if (std.mem.eql(u8, name, "helper")) {
+            try std.testing.expectEqual(ir.Visibility.private, m.visibility);
+            found_helper = true;
+        } else if (std.mem.eql(u8, name, "ping")) {
+            try std.testing.expectEqual(ir.Visibility.public, m.visibility);
+            found_ping = true;
+        }
+    }
+    try std.testing.expect(found_charge and found_default and found_new and found_helper and found_ping);
 }
